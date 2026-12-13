@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Özel Ders Takip Pro">
 <title>Özel Ders Takip Pro</title>
@@ -96,7 +97,7 @@
     box-shadow: 0 2px 10px rgba(17,24,39,0.04); margin-bottom: 14px;
   }
 
-  /* HOME / ANA SAYFA */
+  /* HOME */
   .welcome-title { font-size: 24px; font-weight: 800; margin: 4px 0 4px; }
   .welcome-date { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; }
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
@@ -183,15 +184,16 @@
     font-weight: 600; color: var(--muted); transform: translateY(-7px);
   }
   .day-lane {
-    border-right: 1px solid #f1f5f9; position: relative;
+    border-right: 1px solid #f1f5f9; position: relative; cursor: pointer;
     background-image: linear-gradient(to bottom, #f1f5f9 1px, transparent 1px),
                       linear-gradient(to bottom, #f8fafc 1px, transparent 1px);
     background-size: 100% 60px, 100% 30px;
   }
+  .day-lane:hover { background-color: #f8faff; }
   .lesson-block {
     position: absolute; left: 2px; right: 2px; border-radius: 8px; padding: 4px 3px;
     font-size: 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
-    justify-content: center; text-align: center; border-left: 3px solid;
+    justify-content: center; text-align: center; border-left: 3px solid; z-index: 2;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   }
   .lesson-block.planned { background: var(--blue-soft); border-color: var(--blue-border); color: #0c4a6e; }
@@ -244,6 +246,10 @@
     width: 100%; padding: 14px; border-radius: 14px; border: none;
     background: #111827; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
   }
+  .btn-secondary {
+    width: 100%; padding: 12px; border-radius: 14px; border: 1px solid var(--border);
+    background: #eef2ff; color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer;
+  }
   .btn-whatsapp {
     width: 100%; padding: 13px; border-radius: 14px; border: none;
     background: #16a34a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px;
@@ -287,6 +293,7 @@
     width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
     background: #f9fafb; font-size: 14px; font-weight: 600; color: var(--text);
   }
+  textarea.form-control { min-height: 90px; font-family: monospace; font-size: 12px; }
   .schedule-card {
     background: #f8fafc; border: 1px solid var(--border); border-radius: 16px;
     padding: 12px; margin-bottom: 10px; position: relative;
@@ -295,22 +302,6 @@
     position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 99px;
     border: none; background: #fee2e2; color: #dc2626; font-weight: 800; cursor: pointer;
   }
-
-  /* CUSTOM DATE PICKER MODAL */
-  .date-picker-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200;
-    display: none; align-items: center; justify-content: center; padding: 16px;
-  }
-  .date-picker-overlay.open { display: flex; }
-  .date-picker-card {
-    background: #fff; border-radius: 22px; width: 100%; max-width: 340px; padding: 18px;
-  }
-  .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 10px; }
-  .dp-cell {
-    padding: 9px 0; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .dp-cell:hover { background: #eef2ff; }
-  .dp-cell.selected { background: var(--primary); color: #fff; font-weight: 800; }
 
   @media print {
     body * { visibility: hidden; }
@@ -321,7 +312,6 @@
 </head>
 <body>
 
-<!-- 1. GİRİŞ EKRANI -->
 <div id="loginScreen">
   <div class="login-box">
     <div class="login-logo">🎓</div>
@@ -340,7 +330,6 @@
 </div>
 
 <div class="app-shell">
-  <!-- ÜST BAR -->
   <header class="top-header">
     <div class="brand-area">
       <div class="brand-icon">📖</div>
@@ -349,7 +338,6 @@
     <button type="button" class="icon-btn" onclick="openSettingsModal()" title="Ayarlar">⚙️</button>
   </header>
 
-  <!-- 2. ANA SAYFA -->
   <main id="page-home" class="page active">
     <h2 class="welcome-title">Merhaba, Rüştü 👋</h2>
     <div class="welcome-date" id="todayLabel"></div>
@@ -394,7 +382,6 @@
     </div>
   </main>
 
-  <!-- 3 & 4. ÖĞRENCİLER SAYFASI -->
   <main id="page-students" class="page">
     <div class="card students-hero">
       <div>
@@ -409,7 +396,6 @@
     <div id="studentsListContainer"></div>
   </main>
 
-  <!-- 5. TAKVİM SAYFASI -->
   <main id="page-calendar" class="page">
     <div class="week-nav">
       <button type="button" class="week-arrow" onclick="shiftWeek(-7)">‹</button>
@@ -434,7 +420,6 @@
     </div>
   </main>
 
-  <!-- 7. FİNANS SAYFASI -->
   <main id="page-finance" class="page">
     <div class="card">
       <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;">Finans Yönetimi</h2>
@@ -442,7 +427,6 @@
       <select class="form-control" id="financeYearSelect" onchange="renderFinance()"></select>
     </div>
 
-    <!-- YILLIK GELİR DAİRESİ -->
     <div class="card">
       <div class="form-label">YILLIK GELİR</div>
       <div style="font-size:24px;font-weight:800;" id="yearTotalIncome">₺0</div>
@@ -466,7 +450,6 @@
       </div>
     </div>
 
-    <!-- AYLIK GELİR DAİRESİ -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <button type="button" class="week-arrow" onclick="shiftFinanceMonth(-1)">‹</button>
@@ -503,7 +486,6 @@
     </div>
   </main>
 
-  <!-- 8. PDF (VELİ BİLGİLENDİRME) SAYFASI -->
   <main id="page-pdf" class="page">
     <div class="card">
       <h2 style="margin:0 0 6px;font-size:20px;font-weight:800;">Veli Bilgilendirme PDF</h2>
@@ -523,13 +505,12 @@
       <div id="printableArea" class="pdf-preview-box"></div>
 
       <div style="margin-top:14px;">
-        <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF İndir / Yazdır</button>
+        <button type="button" class="btn-primary" onclick="window.print()">📄 PDF İndir / Yazdır</button>
         <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 Veliye WhatsApp ile Gönder</button>
       </div>
     </div>
   </main>
 
-  <!-- ALT NAVİGASYON -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" onclick="switchTab('home', this)">
       <span class="nav-ico">🏠</span><span>Ana Sayfa</span>
@@ -549,7 +530,39 @@
   </nav>
 </div>
 
-<!-- MODAL: ÖĞRENCİNİN O AYKİ TÜM DERSLERİ -->
+<div class="modal-backdrop" id="quickLessonModal">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0;font-size:19px;font-weight:800;">Yeni Ders Ekle</h3>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);" id="qlDateInfo">Tarih • Saat</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal('quickLessonModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="qlDate">
+    <div class="form-group">
+      <label class="form-label">ÖĞRENCİ SEÇİN</label>
+      <select class="form-control" id="qlStudentSelect"></select>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="form-label">SAAT</label>
+        <input type="time" class="form-control" id="qlTime" value="16:00">
+      </div>
+      <div>
+        <label class="form-label">ÜCRET (₺)</label>
+        <input type="number" class="form-control" id="qlFee" value="1000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">DERS NOTU / KONU</label>
+      <input type="text" class="form-control" id="qlNote" placeholder="İsteğe bağlı konu veya not">
+    </div>
+    <button type="button" class="btn-primary" onclick="saveQuickLesson()">Dersi Takvime Ekle</button>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="studentMonthLessonsModal">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -559,7 +572,6 @@
       </div>
       <button type="button" class="icon-btn" onclick="closeModal('studentMonthLessonsModal')">✕</button>
     </div>
-
     <div class="fin-split" style="margin-bottom:12px;">
       <div style="border-right:1px solid var(--border);">
         <div class="form-label">ÖDENEN</div>
@@ -570,12 +582,10 @@
         <div style="font-size:15px;font-weight:800;color:#ef4444;" id="smlPendingTotal">₺0</div>
       </div>
     </div>
-
     <div id="smlLessonsContainer"></div>
   </div>
 </div>
 
-<!-- MODAL: YENİ ÖĞRENCİ / ÖĞRENCİYİ DÜZENLE -->
 <div class="modal-backdrop" id="studentModal">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -642,7 +652,6 @@
   </div>
 </div>
 
-<!-- MODAL: TAKVİM DERS DETAY & DURUM DEĞİŞTİRME -->
 <div class="modal-backdrop" id="lessonModal">
   <div class="modal-sheet bg-white" id="lessonModalSheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -675,946 +684,683 @@
     <div class="form-label" style="margin-top:12px;">DERS DURUMU SEÇİMİ</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <button type="button" style="padding:12px;border-radius:12px;border:1.5px solid #16a34a;background:#fff;color:#15803d;font-weight:800;font-size:12px;cursor:pointer;" onclick="setLessonStatus('paid')">✅ YAPILDI VE ÖDENDİ</button>
-      <button type="button" style="padding:12px;border-radius:12px;border:1.5px solid #eab308;background:#fff;color:#a16207;font-weight:800;font-size:12px;cursor:pointer;" onclick="setLessonStatus('unpaid')">⏳ YAPILDI ÖDEME BEKLİYOR</button>
+      <button type="button" style="padding:12px;border-radius:12px;border:1.5px solid #eab308;background:#fff;color:#a16207;font-weight:800;font-size:12px;cursor:pointer;" onclick="setLessonStatus('unpaid')">⏳ YAPILDI / ÖDEME BEKLİYOR</button>
     </div>
-    <button type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:#fff;color:#374151;font-weight:700;font-size:12px;cursor:pointer;margin-bottom:8px;" onclick="setLessonStatus('planned')">🔵 PLANLANDI (BEYAZ ZEMİN)</button>
-    <button type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;" onclick="deleteSingleLesson()">🗑️ DERSİ TAKVİMDEN SİL</button>
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #0284c7;background:#fff;color:#0369a1;font-weight:800;font-size:12px;cursor:pointer;margin-bottom:8px;" onclick="setLessonStatus('planned')">📅 PLANLANDI (BEKLEYEN DERS)</button>
+    <button type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #fecaca;background:#fff5f5;color:#dc2626;font-weight:800;font-size:12px;cursor:pointer;" onclick="deleteActiveLesson()">🗑️ Dersi Takvimden Sil</button>
   </div>
 </div>
 
-<!-- MODAL: AYARLAR -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3 style="margin:0;font-size:20px;font-weight:800;">Uygulama Ayarları</h3>
+      <h3 style="margin:0;font-size:19px;font-weight:800;">Ayarlar & Yedekleme</h3>
       <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
     </div>
-    <div class="form-group">
-      <label class="form-label">YENİ GİRİŞ ŞİFRESİ</label>
-      <input type="text" class="form-control" id="newPasswordInput" placeholder="Yeni şifreyi yazın">
-    </div>
-    <button type="button" class="btn-primary" onclick="changePassword()">Şifreyi Güncelle</button>
-    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
-    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f9fafb;font-weight:700;cursor:pointer;margin-bottom:8px;" onclick="exportBackup()">💾 Verileri Yedekle (JSON İndir)</button>
-    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="triggerRestoreBackup()">📂 Yedeği Geri Al (JSON Seç)</button>
-    <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)">
-    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="logoutApp()">🔒 Oturumu Kilitle</button>
-  </div>
-</div>
 
-<!-- ÖZEL TAKVİM SEÇİCİ -->
-<div class="date-picker-overlay" id="customDatePicker">
-  <div class="date-picker-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button type="button" class="week-arrow" onclick="shiftPickerMonth(-1)">‹</button>
-      <strong id="dpMonthYearLabel" style="font-size:15px;"></strong>
-      <button type="button" class="week-arrow" onclick="shiftPickerMonth(1)">›</button>
+    <div class="form-group">
+      <label class="form-label">GİRİŞ ŞİFRESİ</label>
+      <input type="text" class="form-control" id="newPinInput" placeholder="Yeni şifre (örn: 1234)">
+      <button type="button" class="btn-primary" style="margin-top:8px;" onclick="savePin()">Şifreyi Güncelle</button>
     </div>
-    <div class="dp-grid" style="font-size:11px;font-weight:700;color:var(--muted);">
-      <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+
+    <div class="form-group">
+      <label class="form-label">WHATSAPP / CİHAZLAR ARASI YEDEK</label>
+      <button type="button" class="btn-secondary" style="margin-bottom:8px;" onclick="copyBackupText()">📋 Yedeği Kopyala (WhatsApp'a Yapıştır)</button>
+      <textarea class="form-control" id="backupBox" placeholder="Yedek metni burada görünür veya diğer cihazdan kopyaladığın yedeği buraya yapıştır..."></textarea>
+      <button type="button" class="btn-whatsapp" onclick="importBackupText()">📥 Yedeği Yükle</button>
+      <div id="backupStatus" style="font-size:12px;font-weight:700;margin-top:8px;color:#15803d;"></div>
     </div>
-    <div class="dp-grid" id="dpDaysGrid"></div>
-    <button type="button" style="width:100%;margin-top:12px;padding:10px;border:none;border-radius:12px;background:#f3f4f6;font-weight:700;cursor:pointer;" onclick="closeDatePicker()">Kapat</button>
   </div>
 </div>
 
 <script>
 const STORAGE_KEY = 'ozel_ders_takip_pro_v1';
-const PASS_KEY = 'ozel_ders_takip_pro_pass';
+const DAY_NAMES = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
-const memoryStore = {};
-function safeGet(key) {
+function loadState() {
   try {
-    const val = window.localStorage.getItem(key);
-    if (val !== null) return val;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
-}
-function safeSet(key, val) {
-  memoryStore[key] = val;
-  try {
-    window.localStorage.setItem(key, val);
-  } catch (e) {}
-}
-
-const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const DAYS_TR = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const DAYS_SHORT = ['PAZ','PZT','SAL','ÇAR','PER','CUM','CMT'];
-
-const TIME_OPTIONS = [];
-for (let h = 9; h <= 21; h++) {
-  TIME_OPTIONS.push(`${String(h).padStart(2,'0')}:00`);
-  TIME_OPTIONS.push(`${String(h).padStart(2,'0')}:30`);
-}
-
-let state = {
-  students: [],
-  lessons: []
-};
-
-let currentWeekStart = getMonday(new Date());
-let financeYear = new Date().getFullYear();
-let financeMonth = new Date().getMonth();
-let activeLessonId = null;
-let activeFinanceStudentId = null;
-
-let dpTargetInput = null;
-let dpViewDate = new Date();
-let dpSelectedStr = '';
-
-function init() {
-  try {
-    const saved = safeGet(STORAGE_KEY);
-    if (saved) {
-      state = JSON.parse(saved);
-    } else {
-      seedDemoData();
-    }
-  } catch (e) {
-    seedDemoData();
-  }
-  const now = new Date();
-  document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
-  document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  bindLoginEvents();
-  refreshAll();
-}
-
-function bindLoginEvents() {
-  const btn = document.getElementById('loginSubmitBtn');
-  const inp = document.getElementById('loginPasswordInput');
-  if (btn) {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      checkLogin();
-    });
-  }
-  if (inp) {
-    inp.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        checkLogin();
-      }
-    });
-  }
-}
-
-function seedDemoData() {
-  const today = new Date();
-  const y = today.getFullYear();
-  const m = String(today.getMonth()+1).padStart(2,'0');
-  const s1 = {
-    id: 'st_1', name: 'Aslıgül Turhan', phone: '05063753850', grade: '9. Sınıf', type: 'Yüz Yüze', fee: 1250,
-    schedules: [{ day: 'Çarşamba', time: '16:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
-  };
-  const s2 = {
-    id: 'st_2', name: 'Berra Zeren Gül', phone: '05551112233', grade: '12. Sınıf', type: 'Yüz Yüze', fee: 1250,
-    schedules: [{ day: 'Pazartesi', time: '18:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
-  };
-  state.students = [s1, s2];
-  state.lessons = [];
-  regenerateLessonsForStudent(s1);
-  regenerateLessonsForStudent(s2);
-  if (state.lessons[0]) state.lessons[0].status = 'paid';
-  if (state.lessons[1]) state.lessons[1].status = 'unpaid';
-  saveState();
+  return { pin: '1234', students: [], lessons: [] };
 }
 
 function saveState() {
-  safeSet(STORAGE_KEY, JSON.stringify(state));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-/* 1. GİRİŞ KONTROLÜ */
-function checkLogin() {
-  const savedPass = safeGet(PASS_KEY) || '1234';
-  const inputEl = document.getElementById('loginPasswordInput');
-  const errEl = document.getElementById('loginError');
-  const screenEl = document.getElementById('loginScreen');
-  const entered = (inputEl ? inputEl.value : '').trim();
+let state = loadState();
+let currentWeekStart = getMonday(new Date());
+let finYear = new Date().getFullYear();
+let finMonth = new Date().getMonth();
+let activeLessonId = null;
+let activeFinanceStudentId = null;
 
-  if (entered === savedPass || entered === '1234') {
-    if (errEl) errEl.textContent = '';
-    if (screenEl) {
-      screenEl.classList.add('hidden-login');
-      screenEl.style.display = 'none';
-    }
-    refreshAll();
-  } else if (errEl) {
-    errEl.textContent = 'Hatalı şifre! Varsayılan şifre: 1234';
+function getMonday(d) {
+  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  return date;
+}
+
+function toIsoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatTL(n) {
+  return '₺' + Number(n || 0).toLocaleString('tr-TR');
+}
+
+function handleLogin() {
+  const inp = document.getElementById('loginPasswordInput');
+  const err = document.getElementById('loginError');
+  if (inp.value.trim() === String(state.pin || '1234')) {
+    err.textContent = '';
+    document.getElementById('loginScreen').classList.add('hidden-login');
+    renderAll();
+  } else {
+    err.textContent = 'Hatalı şifre. Varsayılan şifre: 1234';
   }
 }
-function logoutApp() {
-  closeModal('settingsModal');
-  const inputEl = document.getElementById('loginPasswordInput');
-  const screenEl = document.getElementById('loginScreen');
-  if (inputEl) inputEl.value = '';
-  if (screenEl) {
-    screenEl.classList.remove('hidden-login');
-    screenEl.style.display = 'flex';
-  }
-}
-function changePassword() {
-  const val = document.getElementById('newPasswordInput').value.trim();
-  if (!val) return alert('Lütfen yeni bir şifre girin.');
-  safeSet(PASS_KEY, val);
-  document.getElementById('newPasswordInput').value = '';
-  closeModal('settingsModal');
-  alert('Giriş şifresi güncellendi!');
-}
 
-/* TAB GEÇİŞLERİ */
-function switchTab(tab, el) {
+document.getElementById('loginSubmitBtn').addEventListener('click', handleLogin);
+document.getElementById('loginPasswordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+function switchTab(tab, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  el.classList.add('active');
-  refreshAll();
+  if (btn) btn.classList.add('active');
+  renderAll();
 }
 
-function refreshAll() {
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openSettingsModal() {
+  document.getElementById('newPinInput').value = state.pin || '1234';
+  document.getElementById('backupBox').value = JSON.stringify(state);
+  document.getElementById('backupStatus').textContent = '';
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function savePin() {
+  const val = document.getElementById('newPinInput').value.trim();
+  if (!val) return;
+  state.pin = val;
+  saveState();
+  document.getElementById('backupStatus').textContent = 'Şifre güncellendi.';
+}
+
+async function copyBackupText() {
+  const txt = JSON.stringify(state);
+  const box = document.getElementById('backupBox');
+  box.value = txt;
+  box.focus();
+  box.select();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+    } else {
+      document.execCommand('copy');
+    }
+    document.getElementById('backupStatus').textContent = 'Yedek kopyalandı! WhatsApp\'a yapıştırıp gönderebilirsin.';
+  } catch (e) {
+    document.getElementById('backupStatus').textContent = 'Metin seçildi; kopyalayıp WhatsApp\'a yapıştırabilirsin.';
+  }
+}
+
+function importBackupText() {
+  const raw = (document.getElementById('backupBox').value || '').trim();
+  const statusEl = document.getElementById('backupStatus');
+  if (!raw) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Önce yedek metnini kutuya yapıştır.';
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.students) || !Array.isArray(parsed.lessons)) {
+      throw new Error('Geçersiz yedek yapısı');
+    }
+    state = {
+      pin: String(parsed.pin || '1234'),
+      students: parsed.students,
+      lessons: parsed.lessons
+    };
+    saveState();
+    renderAll();
+    statusEl.style.color = '#15803d';
+    statusEl.textContent = 'Yedek başarıyla yüklendi!';
+  } catch (e) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Yedek metni bozuk veya eksik. Kopyalanan metnin tamamını yapıştır.';
+  }
+}
+
+function renderAll() {
   renderHome();
   renderStudents();
   renderCalendar();
   renderFinance();
-  populatePdfStudents();
+  renderPdfSelect();
   renderPdfPreview();
-  if (activeFinanceStudentId && document.getElementById('studentMonthLessonsModal').classList.contains('open')) {
-    renderStudentMonthLessonsModal(activeFinanceStudentId);
-  }
 }
 
-/* 2. ANA SAYFA */
 function renderHome() {
   const now = new Date();
-  const curYear = now.getFullYear();
-  const curMonth = now.getMonth();
-
+  document.getElementById('todayLabel').textContent =
+    `${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} • ${DAY_NAMES[now.getDay() === 0 ? 6 : now.getDay() - 1]}`;
   document.getElementById('statStudents').textContent = state.students.length;
 
-  const monthLessons = state.lessons.filter(l => {
-    const dt = parseDate(l.date);
-    return dt.getFullYear() === curYear && dt.getMonth() === curMonth;
-  });
+  const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const monthLessons = state.lessons.filter(l => (l.date || '').startsWith(ym));
   document.getElementById('statMonthLessons').textContent = monthLessons.length;
 
   let paidSum = 0, pendingSum = 0;
   monthLessons.forEach(l => {
-    const st = state.students.find(s => s.id === l.studentId);
-    const amount = (st ? st.fee : 0) * l.duration;
-    if (l.status === 'paid') paidSum += amount;
-    if (l.status === 'unpaid') pendingSum += amount;
+    const amt = Number(l.fee || 0);
+    if (l.status === 'paid') paidSum += amt;
+    else pendingSum += amt;
   });
-  document.getElementById('statMonthPaid').textContent = '₺' + paidSum.toLocaleString('tr-TR');
-  document.getElementById('statMonthPending').textContent = '₺' + pendingSum.toLocaleString('tr-TR');
+  document.getElementById('statMonthPaid').textContent = formatTL(paidSum);
+  document.getElementById('statMonthPending').textContent = formatTL(pendingSum);
 
-  const sorted = [...state.lessons].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const nowStr = formatDateISO(now) + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-  const past = sorted.filter(l => (l.date + l.time) < nowStr).pop();
-  const next = sorted.find(l => (l.date + l.time) >= nowStr);
+  const sorted = [...state.lessons].sort((a, b) => (`${a.date} ${a.startTime}`).localeCompare(`${b.date} ${b.startTime}`));
+  const nowStr = `${toIsoDate(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const past = sorted.filter(l => `${l.date} ${l.startTime}` <= nowStr);
+  const future = sorted.filter(l => `${l.date} ${l.startTime}` > nowStr);
 
-  if (past) {
-    const st = state.students.find(s => s.id === past.studentId);
-    document.getElementById('lastLessonName').textContent = st ? st.name : '-';
-    document.getElementById('lastLessonTime').textContent = `${formatDateShort(past.date)}, ${past.time}`;
-  } else {
-    document.getElementById('lastLessonName').textContent = 'Kayıt yok';
-    document.getElementById('lastLessonTime').textContent = '-';
-  }
-
-  if (next) {
-    const st = state.students.find(s => s.id === next.studentId);
-    document.getElementById('nextLessonName').textContent = st ? st.name : '-';
-    document.getElementById('nextLessonTime').textContent = `${formatDateShort(next.date)}, ${next.time}`;
-  } else {
-    document.getElementById('nextLessonName').textContent = 'Planlı ders yok';
-    document.getElementById('nextLessonTime').textContent = '-';
-  }
+  const last = past[past.length - 1];
+  const next = future[0];
+  document.getElementById('lastLessonName').textContent = last ? last.studentName : '-';
+  document.getElementById('lastLessonTime').textContent = last ? `${last.date.slice(5)} ${last.startTime}` : '-';
+  document.getElementById('nextLessonName').textContent = next ? next.studentName : '-';
+  document.getElementById('nextLessonTime').textContent = next ? `${next.date.slice(5)} ${next.startTime}` : '-';
 }
 
-/* 3 & 4. ÖĞRENCİLER LİSTESİ, YENİ KAYIT VE DÜZENLEME */
 function renderStudents() {
-  const q = (document.getElementById('studentSearch').value || '').toLowerCase();
-  const filtered = state.students.filter(s => s.name.toLowerCase().includes(q));
+  const q = (document.getElementById('studentSearch').value || '').toLowerCase().trim();
+  const filtered = state.students.filter(s => (s.name || '').toLowerCase().includes(q));
   document.getElementById('activeStudentHeader').textContent = `● AKTİF ÖĞRENCİLER (${filtered.length})`;
 
-  const container = document.getElementById('studentsListContainer');
-  container.innerHTML = '';
-  filtered.forEach(st => {
-    const lCount = state.lessons.filter(l => l.studentId === st.id).length;
-    const row = document.createElement('div');
-    row.className = 'student-row';
-    row.innerHTML = `
-      <button type="button" class="edit-pen-btn" onclick="openStudentModal('${st.id}')" title="Öğrenciyi Düzenle">✏️</button>
-      <div class="avatar-box">${st.name.charAt(0).toUpperCase()}</div>
-      <div class="student-meta">
-        <div class="student-name">${st.name}</div>
-        <div class="tags">
-          <span class="tag-grade">${st.grade}</span>
-          <span class="tag-fee">₺${st.fee}/sa</span>
-          <span class="tag-count">📅 ${lCount} Ders</span>
+  const box = document.getElementById('studentsListContainer');
+  if (!filtered.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Henüz öğrenci kaydı yok. + ile ekleyebilirsin.</div>`;
+    return;
+  }
+  box.innerHTML = filtered.map(s => {
+    const count = state.lessons.filter(l => l.studentId === s.id).length;
+    const initial = (s.name || '?').charAt(0).toUpperCase();
+    return `
+      <div class="student-row">
+        <div class="avatar-box">${initial}</div>
+        <div class="student-meta">
+          <div class="student-name">${s.name}</div>
+          <div class="tags">
+            <span class="tag-grade">${s.grade || ''}</span>
+            <span class="tag-fee">${formatTL(s.fee)}/saat</span>
+            <span class="tag-count">${count} ders</span>
+          </div>
         </div>
-      </div>
-    `;
-    container.appendChild(row);
-  });
+        <button type="button" class="edit-pen-btn" onclick="openStudentModal('${s.id}')">✏️</button>
+      </div>`;
+  }).join('');
 }
 
-function openStudentModal(studentId) {
-  const schedContainer = document.getElementById('scheduleRowsContainer');
-  schedContainer.innerHTML = '';
+function openStudentModal(id) {
+  document.getElementById('scheduleRowsContainer').innerHTML = '';
+  document.getElementById('editStudentId').value = id || '';
+  document.getElementById('deleteStudentBtn').style.display = id ? 'block' : 'none';
 
-  if (studentId) {
-    const st = state.students.find(s => s.id === studentId);
-    document.getElementById('studentModalTitle').textContent = 'Öğrenciyi Düzenle';
-    document.getElementById('editStudentId').value = st.id;
-    document.getElementById('stName').value = st.name;
-    document.getElementById('stPhone').value = st.phone || '';
-    document.getElementById('stGrade').value = st.grade;
-    document.getElementById('stType').value = st.type || 'Yüz Yüze';
-    document.getElementById('stFee').value = st.fee;
-    document.getElementById('deleteStudentBtn').style.display = 'block';
-    (st.schedules || []).forEach(sc => addScheduleRow(sc));
-  } else {
+  if (!id) {
     document.getElementById('studentModalTitle').textContent = 'Yeni Öğrenci';
-    document.getElementById('editStudentId').value = '';
     document.getElementById('stName').value = '';
     document.getElementById('stPhone').value = '';
-    document.getElementById('stGrade').value = '9. Sınıf';
+    document.getElementById('stGrade').value = '12. Sınıf';
     document.getElementById('stType').value = 'Yüz Yüze';
-    document.getElementById('stFee').value = '';
-    document.getElementById('deleteStudentBtn').style.display = 'none';
+    document.getElementById('stFee').value = '1000';
     addScheduleRow();
+  } else {
+    const st = state.students.find(x => x.id === id);
+    if (!st) return;
+    document.getElementById('studentModalTitle').textContent = 'Öğrenciyi Düzenle';
+    document.getElementById('stName').value = st.name || '';
+    document.getElementById('stPhone').value = st.phone || '';
+    document.getElementById('stGrade').value = st.grade || '12. Sınıf';
+    document.getElementById('stType').value = st.type || 'Yüz Yüze';
+    document.getElementById('stFee').value = st.fee || 1000;
+    (st.schedules || []).forEach(sc => addScheduleRow(sc));
   }
   document.getElementById('studentModal').classList.add('open');
 }
 
-function addScheduleRow(data = null) {
-  const todayStr = formatDateISO(new Date());
+function addScheduleRow(sc = {}) {
+  const todayStr = toIsoDate(new Date());
   const nextMonth = new Date();
-  nextMonth.setMonth(nextMonth.getMonth() + 1);
-  const endStr = formatDateISO(nextMonth);
-
-  const dayVal = data ? data.day : 'Pazartesi';
-  const timeVal = data ? data.time : '09:00';
-  const durVal = data ? data.duration : 1;
-  const startVal = data ? data.startDate : todayStr;
-  const endVal = data ? data.endDate : endStr;
-
-  const daysList = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-  const dayOpts = daysList.map(d => `<option value="${d}" ${d===dayVal?'selected':''}>${d}</option>`).join('');
-  const timeOpts = TIME_OPTIONS.map(t => `<option value="${t}" ${t===timeVal?'selected':''}>${t}</option>`).join('');
-  const durOpts = [1,2,3,4].map(h => `<option value="${h}" ${h==durVal?'selected':''}>${h} Saat</option>`).join('');
-
+  nextMonth.setDate(nextMonth.getDate() + 28);
   const div = document.createElement('div');
   div.className = 'schedule-card';
   div.innerHTML = `
-    <button type="button" class="remove-sched" onclick="this.parentElement.remove()">✕</button>
+    <button type="button" class="remove-sched" onclick="this.parentElement.remove()">×</button>
     <div class="form-row">
       <div>
-        <label class="form-label">BAŞLAMA TARİHİ</label>
-        <input type="text" readonly class="form-control sched-start" data-iso="${startVal}" value="${formatDateShort(startVal)}" onclick="openDatePicker(this)" style="cursor:pointer;background:#fff;">
-      </div>
-      <div>
-        <label class="form-label">BİTİŞ TARİHİ</label>
-        <input type="text" readonly class="form-control sched-end" data-iso="${endVal}" value="${formatDateShort(endVal)}" onclick="openDatePicker(this)" style="cursor:pointer;background:#fff;">
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;">
-      <div>
-        <label class="form-label">DERS GÜNÜ</label>
-        <select class="form-control sched-day" style="background:#fff;padding:10px 8px;">${dayOpts}</select>
+        <label class="form-label">GÜN</label>
+        <select class="form-control sc-day">
+          ${DAY_NAMES.map((d, idx) => `<option value="${idx}" ${(sc.day ?? 0) == idx ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
       </div>
       <div>
         <label class="form-label">SAAT</label>
-        <select class="form-control sched-time" style="background:#fff;padding:10px 8px;">${timeOpts}</select>
-      </div>
-      <div>
-        <label class="form-label">SÜRE</label>
-        <select class="form-control sched-dur" style="background:#fff;padding:10px 8px;">${durOpts}</select>
+        <input type="time" class="form-control sc-time" value="${sc.time || '16:00'}">
       </div>
     </div>
-  `;
+    <div class="form-row" style="margin-bottom:0;">
+      <div>
+        <label class="form-label">BAŞLANGIÇ</label>
+        <input type="date" class="form-control sc-start" value="${sc.start || todayStr}">
+      </div>
+      <div>
+        <label class="form-label">BİTİŞ</label>
+        <input type="date" class="form-control sc-end" value="${sc.end || toIsoDate(nextMonth)}">
+      </div>
+    </div>`;
   document.getElementById('scheduleRowsContainer').appendChild(div);
 }
 
 function saveStudent() {
   const name = document.getElementById('stName').value.trim();
-  const fee = parseFloat(document.getElementById('stFee').value) || 0;
-  if (!name) return alert('Lütfen öğrenci adını girin.');
+  if (!name) return;
+  const editId = document.getElementById('editStudentId').value;
+  const fee = Number(document.getElementById('stFee').value || 0);
+  const schedules = [...document.querySelectorAll('#scheduleRowsContainer .schedule-card')].map(card => ({
+    day: Number(card.querySelector('.sc-day').value),
+    time: card.querySelector('.sc-time').value || '16:00',
+    start: card.querySelector('.sc-start').value,
+    end: card.querySelector('.sc-end').value
+  })).filter(x => x.start && x.end);
 
-  const schedules = [];
-  document.querySelectorAll('.schedule-card').forEach(card => {
-    schedules.push({
-      startDate: card.querySelector('.sched-start').dataset.iso,
-      endDate: card.querySelector('.sched-end').dataset.iso,
-      day: card.querySelector('.sched-day').value,
-      time: card.querySelector('.sched-time').value,
-      duration: parseInt(card.querySelector('.sched-dur').value)
-    });
-  });
+  const studentObj = {
+    id: editId || ('st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    name,
+    phone: document.getElementById('stPhone').value.trim(),
+    grade: document.getElementById('stGrade').value,
+    type: document.getElementById('stType').value,
+    fee,
+    schedules
+  };
 
-  const existingId = document.getElementById('editStudentId').value;
-  let studentObj;
-  if (existingId) {
-    studentObj = state.students.find(s => s.id === existingId);
-    studentObj.name = name;
-    studentObj.phone = document.getElementById('stPhone').value.trim();
-    studentObj.grade = document.getElementById('stGrade').value;
-    studentObj.type = document.getElementById('stType').value;
-    studentObj.fee = fee;
-    studentObj.schedules = schedules;
+  if (editId) {
+    state.students = state.students.map(s => s.id === editId ? studentObj : s);
+    state.lessons = state.lessons.filter(l => !(l.studentId === editId && l.status === 'planned'));
   } else {
-    studentObj = {
-      id: 'st_' + Date.now(),
-      name,
-      phone: document.getElementById('stPhone').value.trim(),
-      grade: document.getElementById('stGrade').value,
-      type: document.getElementById('stType').value,
-      fee,
-      schedules
-    };
     state.students.push(studentObj);
   }
 
-  regenerateLessonsForStudent(studentObj);
-  saveState();
-  closeModal('studentModal');
-  refreshAll();
-}
-
-function regenerateLessonsForStudent(student) {
-  const oldStatusMap = {};
-  state.lessons.filter(l => l.studentId === student.id).forEach(l => {
-    oldStatusMap[`${l.date}_${l.time}`] = { status: l.status, note: l.note };
-  });
-
-  state.lessons = state.lessons.filter(l => l.studentId !== student.id);
-
-  const dayNameToIndex = { 'Pazar':0, 'Pazartesi':1, 'Salı':2, 'Çarşamba':3, 'Perşembe':4, 'Cuma':5, 'Cumartesi':6 };
-
-  (student.schedules || []).forEach(sc => {
-    let cur = parseDate(sc.startDate);
-    const end = parseDate(sc.endDate);
-    const targetDay = dayNameToIndex[sc.day];
-
-    while (cur <= end) {
-      if (cur.getDay() === targetDay) {
-        const iso = formatDateISO(cur);
-        const key = `${iso}_${sc.time}`;
-        const prev = oldStatusMap[key];
-        state.lessons.push({
-          id: 'ls_' + iso + '_' + sc.time + '_' + Math.random().toString(36).slice(2,6),
-          studentId: student.id,
-          date: iso,
-          time: sc.time,
-          duration: sc.duration,
-          status: prev ? prev.status : 'planned',
-          note: prev ? prev.note : ''
-        });
+  schedules.forEach((sc, idx) => {
+    const startD = new Date(sc.start + 'T00:00:00');
+    const endD = new Date(sc.end + 'T00:00:00');
+    for (let d = new Date(startD); d <= endD; d.setDate(d.getDate() + 1)) {
+      const jsDay = d.getDay();
+      const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+      if (monIdx === sc.day) {
+        const iso = toIsoDate(d);
+        const exists = state.lessons.some(l => l.studentId === studentObj.id && l.date === iso && l.startTime === sc.time);
+        if (!exists) {
+          state.lessons.push({
+            id: 'ls_' + studentObj.id + '_' + iso + '_' + sc.time + '_' + idx,
+            studentId: studentObj.id,
+            studentName: studentObj.name,
+            date: iso,
+            startTime: sc.time,
+            fee: studentObj.fee,
+            status: 'planned',
+            note: ''
+          });
+        }
       }
-      cur.setDate(cur.getDate() + 1);
     }
   });
+
+  saveState();
+  closeModal('studentModal');
+  renderAll();
 }
 
 function deleteCurrentStudent() {
   const id = document.getElementById('editStudentId').value;
-  if (!id || !confirm('Bu öğrenciyi ve tüm derslerini silmek istediğinize emin misiniz?')) return;
+  if (!id) return;
   state.students = state.students.filter(s => s.id !== id);
   state.lessons = state.lessons.filter(l => l.studentId !== id);
   saveState();
   closeModal('studentModal');
-  refreshAll();
+  renderAll();
 }
 
-/* ÖZEL TAKVİM TARİH SEÇİCİ */
-function openDatePicker(inputEl) {
-  dpTargetInput = inputEl;
-  dpSelectedStr = inputEl.dataset.iso || formatDateISO(new Date());
-  dpViewDate = parseDate(dpSelectedStr);
-  renderDatePicker();
-  document.getElementById('customDatePicker').classList.add('open');
-}
-function closeDatePicker() {
-  document.getElementById('customDatePicker').classList.remove('open');
-}
-function shiftPickerMonth(delta) {
-  dpViewDate.setMonth(dpViewDate.getMonth() + delta);
-  renderDatePicker();
-}
-function renderDatePicker() {
-  const y = dpViewDate.getFullYear();
-  const m = dpViewDate.getMonth();
-  document.getElementById('dpMonthYearLabel').textContent = `${MONTHS_TR[m]} ${y}`;
-
-  const grid = document.getElementById('dpDaysGrid');
-  grid.innerHTML = '';
-
-  const firstDay = new Date(y, m, 1).getDay();
-  const offset = (firstDay === 0 ? 6 : firstDay - 1);
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
-
-  for (let i = 0; i < offset; i++) grid.innerHTML += `<div></div>`;
-  for (let d = 1; d <= daysInMonth; d++) {
-    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const cell = document.createElement('div');
-    cell.className = 'dp-cell' + (iso === dpSelectedStr ? ' selected' : '');
-    cell.textContent = d;
-    cell.onclick = () => {
-      dpTargetInput.dataset.iso = iso;
-      dpTargetInput.value = formatDateShort(iso);
-      closeDatePicker();
-    };
-    grid.appendChild(cell);
-  }
-}
-
-/* 5 & 6. TAKVİM PANELİ */
 function shiftWeek(days) {
-  currentWeekStart.setDate(currentWeekStart.getDate() + days);
+  const next = new Date(currentWeekStart);
+  next.setDate(next.getDate() + days);
+  currentWeekStart = getMonday(next);
   renderCalendar();
 }
+
 function resetToTodayWeek() {
   currentWeekStart = getMonday(new Date());
   renderCalendar();
 }
 
 function renderCalendar() {
-  const weekDays = [];
+  const endWeek = new Date(currentWeekStart);
+  endWeek.setDate(endWeek.getDate() + 6);
+  document.getElementById('weekRangeLabel').textContent =
+    `${currentWeekStart.getDate()} ${MONTH_NAMES[currentWeekStart.getMonth()]} - ${endWeek.getDate()} ${MONTH_NAMES[endWeek.getMonth()]}`;
+
+  const todayIso = toIsoDate(new Date());
+  const days = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(currentWeekStart);
     d.setDate(d.getDate() + i);
-    weekDays.push(d);
+    days.push(d);
   }
-  const first = weekDays[0];
-  const last = weekDays[6];
-  document.getElementById('weekRangeLabel').textContent =
-    `${first.getDate()} ${MONTHS_TR[first.getMonth()].slice(0,3)} - ${last.getDate()} ${MONTHS_TR[last.getMonth()].slice(0,3)} Haftası`;
 
-  const todayIso = formatDateISO(new Date());
-  const header = document.getElementById('calDaysHeader');
-  header.innerHTML = `<div></div>` + weekDays.map(d => {
-    const iso = formatDateISO(d);
-    const isToday = iso === todayIso;
-    return `<div class="cal-day-col ${isToday?'is-today':''}">
-      <div>${DAYS_SHORT[d.getDay()]}</div>
-      <div class="d-num">${d.getDate()}</div>
-    </div>`;
-  }).join('');
+  document.getElementById('calDaysHeader').innerHTML =
+    `<div></div>` + days.map((d, i) => {
+      const iso = toIsoDate(d);
+      const isT = iso === todayIso;
+      return `<div class="cal-day-col ${isT ? 'is-today' : ''}"><div>${DAY_NAMES[i]}</div><div class="d-num">${d.getDate()}</div></div>`;
+    }).join('');
 
   const grid = document.getElementById('calGrid');
-  grid.innerHTML = '';
-
-  const axis = document.createElement('div');
-  axis.className = 'time-axis';
-  for (let h = 9; h <= 21; h++) {
-    const topPx = (h - 9) * 60;
-    const tick = document.createElement('div');
-    tick.className = 'time-tick';
-    tick.style.top = topPx + 'px';
-    tick.textContent = `${String(h).padStart(2,'0')}:00`;
-    axis.appendChild(tick);
+  let axisHtml = '<div class="time-axis">';
+  for (let h = 8; h <= 20; h++) {
+    const top = (h - 8) * 60;
+    axisHtml += `<div class="time-tick" style="top:${top}px;">${String(h).padStart(2, '0')}:00</div>`;
   }
-  grid.appendChild(axis);
+  axisHtml += '</div>';
 
-  weekDays.forEach(d => {
-    const iso = formatDateISO(d);
-    const lane = document.createElement('div');
-    lane.className = 'day-lane';
-
+  const lanesHtml = days.map(d => {
+    const iso = toIsoDate(d);
     const dayLessons = state.lessons.filter(l => l.date === iso);
-    dayLessons.forEach(ls => {
-      const [hh, mm] = ls.time.split(':').map(Number);
-      const startMinutesFrom9 = (hh - 9) * 60 + mm;
-      if (startMinutesFrom9 < 0) return;
+    const blocks = dayLessons.map(l => {
+      const [hh, mm] = (l.startTime || '12:00').split(':').map(Number);
+      const top = Math.max(0, Math.min(720, ((hh + mm / 60) - 8) * 60));
+      return `
+        <div class="lesson-block ${l.status || 'planned'}" style="top:${top}px;height:54px;" onclick="event.stopPropagation(); openLessonModal('${l.id}')">
+          <strong>${l.studentName}</strong>
+          <span>${l.startTime}</span>
+        </div>`;
+    }).join('');
+    return `<div class="day-lane" onclick="openQuickLessonModal('${iso}', event)">${blocks}</div>`;
+  }).join('');
 
-      const topPx = startMinutesFrom9;
-      const heightPx = Math.max(28, ls.duration * 60 - 2);
-      const st = state.students.find(s => s.id === ls.studentId);
-
-      const block = document.createElement('div');
-      block.className = `lesson-block ${ls.status}`;
-      block.style.top = topPx + 'px';
-      block.style.height = heightPx + 'px';
-      block.innerHTML = `
-        <strong>${st ? st.name.split(' ')[0] : 'Öğrenci'}</strong>
-        <span>${st ? st.grade : ''}</span>
-      `;
-      block.onclick = () => openLessonModal(ls.id);
-      lane.appendChild(block);
-    });
-
-    grid.appendChild(lane);
-  });
+  grid.innerHTML = axisHtml + lanesHtml;
 }
 
-function openLessonModal(lessonId) {
-  activeLessonId = lessonId;
-  const ls = state.lessons.find(l => l.id === lessonId);
-  if (!ls) return;
-  const st = state.students.find(s => s.id === ls.studentId);
+function openQuickLessonModal(isoDate, evt) {
+  if (!state.students.length) {
+    switchTab('students', document.querySelectorAll('.nav-item')[1]);
+    openStudentModal(null);
+    return;
+  }
+  let hour = 16;
+  if (evt && evt.currentTarget) {
+    const rect = evt.currentTarget.getBoundingClientRect();
+    const relY = Math.max(0, evt.clientY - rect.top);
+    hour = Math.min(20, Math.max(8, 8 + Math.floor(relY / 60)));
+  }
+  const timeStr = `${String(hour).padStart(2, '0')}:00`;
+  const sel = document.getElementById('qlStudentSelect');
+  sel.innerHTML = state.students.map(s => `<option value="${s.id}" data-fee="${s.fee || 1000}">${s.name}</option>`).join('');
+  sel.onchange = () => {
+    const opt = sel.options[sel.selectedIndex];
+    if (opt) document.getElementById('qlFee').value = opt.getAttribute('data-fee') || 1000;
+  };
+  document.getElementById('qlDate').value = isoDate;
+  document.getElementById('qlTime').value = timeStr;
+  document.getElementById('qlFee').value = sel.options[0]?.getAttribute('data-fee') || 1000;
+  document.getElementById('qlNote').value = '';
+  document.getElementById('qlDateInfo').textContent = `${isoDate} • ${timeStr}`;
+  document.getElementById('quickLessonModal').classList.add('open');
+}
 
-  document.getElementById('lmAvatar').textContent = st ? st.name.charAt(0).toUpperCase() : '?';
-  document.getElementById('lmStudentName').textContent = st ? st.name : 'Öğrenci';
-  document.getElementById('lmDateTime').textContent = `${formatDateShort(ls.date)} • ${ls.time}`;
-  document.getElementById('lmDuration').textContent = `${ls.duration} Saat`;
-  document.getElementById('lmTotalFee').textContent = `₺${((st ? st.fee : 0) * ls.duration).toLocaleString('tr-TR')}`;
-  document.getElementById('lmNote').value = ls.note || '';
+function saveQuickLesson() {
+  const sid = document.getElementById('qlStudentSelect').value;
+  const st = state.students.find(s => s.id === sid);
+  const date = document.getElementById('qlDate').value;
+  const startTime = document.getElementById('qlTime').value || '16:00';
+  const fee = Number(document.getElementById('qlFee').value || 0);
+  const note = document.getElementById('qlNote').value.trim();
+  if (!st || !date) return;
 
-  applyLessonModalBackground(ls.status);
+  state.lessons.push({
+    id: 'ls_q_' + Date.now(),
+    studentId: st.id,
+    studentName: st.name,
+    date,
+    startTime,
+    fee,
+    status: 'planned',
+    note
+  });
+  saveState();
+  closeModal('quickLessonModal');
+  renderAll();
+}
+
+function openLessonModal(id) {
+  const l = state.lessons.find(x => x.id === id);
+  if (!l) return;
+  activeLessonId = id;
+  document.getElementById('lmAvatar').textContent = (l.studentName || '?').charAt(0).toUpperCase();
+  document.getElementById('lmStudentName').textContent = l.studentName;
+  document.getElementById('lmDateTime').textContent = `${l.date} • ${l.startTime}`;
+  document.getElementById('lmDuration').textContent = '1 Saat';
+  document.getElementById('lmTotalFee').textContent = formatTL(l.fee);
+  document.getElementById('lmNote').value = l.note || '';
+
+  const sheet = document.getElementById('lessonModalSheet');
+  sheet.classList.remove('bg-white', 'bg-yellow', 'bg-green');
+  if (l.status === 'paid') sheet.classList.add('bg-green');
+  else if (l.status === 'unpaid') sheet.classList.add('bg-yellow');
+  else sheet.classList.add('bg-white');
+
   document.getElementById('lessonModal').classList.add('open');
 }
 
-function applyLessonModalBackground(status) {
-  const sheet = document.getElementById('lessonModalSheet');
-  sheet.classList.remove('bg-white', 'bg-yellow', 'bg-green');
-  if (status === 'paid') sheet.classList.add('bg-green');
-  else if (status === 'unpaid') sheet.classList.add('bg-yellow');
-  else sheet.classList.add('bg-white');
-}
-
-function setLessonStatus(newStatus) {
-  const ls = state.lessons.find(l => l.id === activeLessonId);
-  if (!ls) return;
-  ls.status = newStatus;
-  saveState();
-  applyLessonModalBackground(newStatus);
-  refreshAll();
-}
-
 function updateLessonNote() {
-  const ls = state.lessons.find(l => l.id === activeLessonId);
-  if (!ls) return;
-  ls.note = document.getElementById('lmNote').value;
+  const l = state.lessons.find(x => x.id === activeLessonId);
+  if (!l) return;
+  l.note = document.getElementById('lmNote').value;
   saveState();
 }
 
-function deleteSingleLesson() {
-  if (!confirm('Bu dersi takvimden silmek istiyor musunuz?')) return;
-  state.lessons = state.lessons.filter(l => l.id !== activeLessonId);
+function setLessonStatus(status) {
+  const l = state.lessons.find(x => x.id === activeLessonId);
+  if (!l) return;
+  l.status = status;
   saveState();
   closeModal('lessonModal');
-  refreshAll();
+  renderAll();
 }
 
-/* 7. FİNANS SEKMESİ */
+function deleteActiveLesson() {
+  if (!activeLessonId) return;
+  state.lessons = state.lessons.filter(l => l.id !== activeLessonId);
+  activeLessonId = null;
+  saveState();
+  closeModal('lessonModal');
+  renderAll();
+}
+
 function shiftFinanceMonth(delta) {
-  financeMonth += delta;
-  if (financeMonth < 0) { financeMonth = 11; financeYear--; }
-  if (financeMonth > 11) { financeMonth = 0; financeYear++; }
+  const dt = new Date(finYear, finMonth + delta, 1);
+  finYear = dt.getFullYear();
+  finMonth = dt.getMonth();
   renderFinance();
 }
+
 function resetFinanceMonth() {
   const now = new Date();
-  financeYear = now.getFullYear();
-  financeMonth = now.getMonth();
+  finYear = now.getFullYear();
+  finMonth = now.getMonth();
   renderFinance();
+}
+
+function setGauge(arcId, pctId, paid, total) {
+  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+  const offset = 283 - (283 * pct) / 100;
+  document.getElementById(arcId).setAttribute('stroke-dashoffset', offset);
+  document.getElementById(pctId).textContent = `%${pct}`;
 }
 
 function renderFinance() {
-  const yearSel = document.getElementById('financeYearSelect');
-  if (!yearSel.options.length) {
-    const curY = new Date().getFullYear();
-    [curY - 1, curY, curY + 1].forEach(y => {
-      const opt = document.createElement('option');
-      opt.value = y; opt.textContent = y;
-      if (y === financeYear) opt.selected = true;
-      yearSel.appendChild(opt);
-    });
-  } else {
-    financeYear = parseInt(yearSel.value);
-  }
+  const sel = document.getElementById('financeYearSelect');
+  const years = new Set([new Date().getFullYear(), finYear]);
+  state.lessons.forEach(l => { if (l.date) years.add(Number(l.date.slice(0, 4))); });
+  const sortedYears = [...years].sort((a, b) => b - a);
+  sel.innerHTML = sortedYears.map(y => `<option value="${y}" ${y === finYear ? 'selected' : ''}>${y}</option>`).join('');
+  finYear = Number(sel.value || finYear);
 
+  const yLessons = state.lessons.filter(l => (l.date || '').startsWith(String(finYear)));
   let yPaid = 0, yPending = 0;
-  state.lessons.forEach(l => {
-    const dt = parseDate(l.date);
-    if (dt.getFullYear() === financeYear && (l.status === 'paid' || l.status === 'unpaid')) {
-      const st = state.students.find(s => s.id === l.studentId);
-      const amt = (st ? st.fee : 0) * l.duration;
-      if (l.status === 'paid') yPaid += amt;
-      else yPending += amt;
-    }
-  });
-  const yTotal = yPaid + yPending;
-  const yPct = yTotal > 0 ? Math.round((yPaid / yTotal) * 100) : 0;
+  yLessons.forEach(l => l.status === 'paid' ? yPaid += Number(l.fee || 0) : yPending += Number(l.fee || 0));
+  document.getElementById('yearTotalIncome').textContent = formatTL(yPaid + yPending);
+  document.getElementById('yearPaidVal').textContent = formatTL(yPaid);
+  document.getElementById('yearPendingVal').textContent = formatTL(yPending);
+  setGauge('yearGaugeArc', 'yearGaugePct', yPaid, yPaid + yPending);
 
-  document.getElementById('yearTotalIncome').textContent = '₺' + yTotal.toLocaleString('tr-TR');
-  document.getElementById('yearPaidVal').textContent = '₺' + yPaid.toLocaleString('tr-TR');
-  document.getElementById('yearPendingVal').textContent = '₺' + yPending.toLocaleString('tr-TR');
-  document.getElementById('yearGaugePct').textContent = '%' + yPct;
-  document.getElementById('yearGaugeArc').setAttribute('stroke-dashoffset', 283 - (283 * yPct / 100));
-
-  document.getElementById('finMonthLabel').textContent = `${MONTHS_TR[financeMonth]} ${financeYear}`;
+  const ym = `${finYear}-${String(finMonth + 1).padStart(2, '0')}`;
+  document.getElementById('finMonthLabel').textContent = `${MONTH_NAMES[finMonth]} ${finYear}`;
+  const mLessons = state.lessons.filter(l => (l.date || '').startsWith(ym));
   let mPaid = 0, mPending = 0;
-  const byStudentMap = {};
-
-  state.lessons.forEach(l => {
-    const dt = parseDate(l.date);
-    if (dt.getFullYear() === financeYear && dt.getMonth() === financeMonth && (l.status === 'paid' || l.status === 'unpaid')) {
-      const st = state.students.find(s => s.id === l.studentId);
-      if (!st) return;
-      const amt = st.fee * l.duration;
-      if (l.status === 'paid') mPaid += amt;
-      else mPending += amt;
-
-      if (!byStudentMap[st.id]) {
-        byStudentMap[st.id] = { student: st, paidAmt: 0, pendingAmt: 0, lessonCount: 0 };
-      }
-      byStudentMap[st.id].lessonCount += 1;
-      if (l.status === 'paid') byStudentMap[st.id].paidAmt += amt;
-      else byStudentMap[st.id].pendingAmt += amt;
-    }
-  });
-
-  const mTotal = mPaid + mPending;
-  const mPct = mTotal > 0 ? Math.round((mPaid / mTotal) * 100) : 0;
-  document.getElementById('monthTotalIncome').textContent = '₺' + mTotal.toLocaleString('tr-TR');
-  document.getElementById('monthPaidVal').textContent = '₺' + mPaid.toLocaleString('tr-TR');
-  document.getElementById('monthPendingVal').textContent = '₺' + mPending.toLocaleString('tr-TR');
-  document.getElementById('monthGaugePct').textContent = '%' + mPct;
-  document.getElementById('monthGaugeArc').setAttribute('stroke-dashoffset', 283 - (283 * mPct / 100));
+  mLessons.forEach(l => l.status === 'paid' ? mPaid += Number(l.fee || 0) : mPending += Number(l.fee || 0));
+  document.getElementById('monthTotalIncome').textContent = formatTL(mPaid + mPending);
+  document.getElementById('monthPaidVal').textContent = formatTL(mPaid);
+  document.getElementById('monthPendingVal').textContent = formatTL(mPending);
+  setGauge('monthGaugeArc', 'monthGaugePct', mPaid, mPaid + mPending);
 
   const listEl = document.getElementById('financeStudentsList');
-  listEl.innerHTML = '';
-  const studentEntries = Object.values(byStudentMap);
+  const bySt = {};
+  mLessons.forEach(l => {
+    if (!bySt[l.studentId]) bySt[l.studentId] = { name: l.studentName, paid: 0, pending: 0, count: 0 };
+    bySt[l.studentId].count++;
+    if (l.status === 'paid') bySt[l.studentId].paid += Number(l.fee || 0);
+    else bySt[l.studentId].pending += Number(l.fee || 0);
+  });
 
-  if (!studentEntries.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">Bu ay için yapılmış/ödenmiş ders kaydı bulunmuyor.</div>`;
+  const entries = Object.entries(bySt);
+  if (!entries.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px;">Bu ayda kayıtlı ders bulunmuyor.</div>`;
     return;
   }
-
-  studentEntries.sort((a,b) => a.student.name.localeCompare(b.student.name, 'tr')).forEach(entry => {
-    const hasUnpaid = entry.pendingAmt > 0;
-    const card = document.createElement('div');
-    card.className = `fin-student-card ${hasUnpaid ? 'has-unpaid' : 'all-paid'}`;
-    card.innerHTML = `
-      <div>
-        <div style="font-weight:800;font-size:15px;">${entry.student.name}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${entry.lessonCount} Ders • Ödenen: ₺${entry.paidAmt.toLocaleString('tr-TR')} • Bekleyen: ₺${entry.pendingAmt.toLocaleString('tr-TR')}</div>
-      </div>
-      <div style="text-align:right;">
-        <span class="status-pill ${hasUnpaid ? 'unpaid' : 'paid'}">${hasUnpaid ? 'Bekliyor: ₺' + entry.pendingAmt.toLocaleString('tr-TR') : 'Tümü Ödendi'}</span>
-        <div style="font-size:10px;font-weight:700;color:var(--primary);margin-top:4px;">Dersleri Gör ›</div>
-      </div>
-    `;
-    card.onclick = () => openStudentMonthLessonsModal(entry.student.id);
-    listEl.appendChild(card);
-  });
+  listEl.innerHTML = entries.map(([sid, info]) => {
+    const hasUnp = info.pending > 0;
+    return `
+      <div class="fin-student-card ${hasUnp ? 'has-unpaid' : 'all-paid'}" onclick="openStudentMonthLessons('${sid}', '${ym}')">
+        <div>
+          <div style="font-weight:800;font-size:15px;">${info.name}</div>
+          <div style="font-size:12px;color:var(--muted);">${info.count} ders • Ödenen: ${formatTL(info.paid)}</div>
+        </div>
+        <span class="status-pill ${hasUnp ? 'unpaid' : 'paid'}">${hasUnp ? 'Bekleyen ' + formatTL(info.pending) : 'Tamamı Ödendi'}</span>
+      </div>`;
+  }).join('');
 }
 
-function openStudentMonthLessonsModal(studentId) {
-  activeFinanceStudentId = studentId;
-  renderStudentMonthLessonsModal(studentId);
+function openStudentMonthLessons(studentId, ym) {
+  activeFinanceStudentId = { studentId, ym };
+  const st = state.students.find(s => s.id === studentId);
+  const rows = state.lessons.filter(l => l.studentId === studentId && (l.date || '').startsWith(ym));
+  document.getElementById('smlStudentName').textContent = st ? st.name : 'Öğrenci';
+  document.getElementById('smlMonthSubtitle').textContent = `${ym} Dersleri`;
+
+  let paid = 0, pending = 0;
+  rows.forEach(r => r.status === 'paid' ? paid += Number(r.fee || 0) : pending += Number(r.fee || 0));
+  document.getElementById('smlPaidTotal').textContent = formatTL(paid);
+  document.getElementById('smlPendingTotal').textContent = formatTL(pending);
+
+  document.getElementById('smlLessonsContainer').innerHTML = rows.map(r => `
+    <div class="detail-lesson-row ${r.status === 'paid' ? 'paid' : 'unpaid'}">
+      <div>
+        <div style="font-weight:800;font-size:13px;">${r.date} • ${r.startTime}</div>
+        <div style="font-size:12px;color:var(--muted);">${formatTL(r.fee)} ${r.note ? '• ' + r.note : ''}</div>
+      </div>
+      <button type="button" class="toggle-pay-btn ${r.status === 'paid' ? 'make-unpaid' : 'make-paid'}" onclick="toggleLessonPayment('${r.id}')">
+        ${r.status === 'paid' ? 'Beklemeye Al' : 'Ödendi Yap'}
+      </button>
+    </div>`).join('');
+
   document.getElementById('studentMonthLessonsModal').classList.add('open');
 }
 
-function renderStudentMonthLessonsModal(studentId) {
-  const st = state.students.find(s => s.id === studentId);
-  if (!st) return;
-
-  document.getElementById('smlStudentName').textContent = st.name;
-  document.getElementById('smlMonthSubtitle').textContent = `${MONTHS_TR[financeMonth]} ${financeYear} • Ay İçindeki Dersler`;
-
-  const monthLessons = state.lessons
-    .filter(l => {
-      const dt = parseDate(l.date);
-      return l.studentId === studentId && dt.getFullYear() === financeYear && dt.getMonth() === financeMonth && (l.status === 'paid' || l.status === 'unpaid');
-    })
-    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-  let paidSum = 0, pendingSum = 0;
-  const container = document.getElementById('smlLessonsContainer');
-  container.innerHTML = '';
-
-  monthLessons.forEach(l => {
-    const amt = st.fee * l.duration;
-    const isPaid = l.status === 'paid';
-    if (isPaid) paidSum += amt;
-    else pendingSum += amt;
-
-    const row = document.createElement('div');
-    row.className = `detail-lesson-row ${isPaid ? 'paid' : 'unpaid'}`;
-    row.innerHTML = `
-      <div>
-        <div style="font-weight:800;font-size:13px;">${formatDateShort(l.date)} • ${l.time} (${l.duration} Sa)</div>
-        <div style="font-size:11px;font-weight:700;color:#374151;margin-top:2px;">Tutar: ₺${amt.toLocaleString('tr-TR')} ${l.note ? '• ' + l.note : ''}</div>
-      </div>
-      <button type="button" class="toggle-pay-btn ${isPaid ? 'make-unpaid' : 'make-paid'}" onclick="toggleLessonPaymentFromFinance('${l.id}')">
-        ${isPaid ? 'Ödendi (Bekliyor Yap)' : 'Bekliyor (Ödendi Yap)'}
-      </button>
-    `;
-    container.appendChild(row);
-  });
-
-  document.getElementById('smlPaidTotal').textContent = '₺' + paidSum.toLocaleString('tr-TR');
-  document.getElementById('smlPendingTotal').textContent = '₺' + pendingSum.toLocaleString('tr-TR');
-}
-
-function toggleLessonPaymentFromFinance(lessonId) {
-  const ls = state.lessons.find(l => l.id === lessonId);
-  if (!ls) return;
-  ls.status = ls.status === 'paid' ? 'unpaid' : 'paid';
+function toggleLessonPayment(lessonId) {
+  const l = state.lessons.find(x => x.id === lessonId);
+  if (!l) return;
+  l.status = l.status === 'paid' ? 'unpaid' : 'paid';
   saveState();
-  refreshAll();
+  renderAll();
+  if (activeFinanceStudentId) {
+    openStudentMonthLessons(activeFinanceStudentId.studentId, activeFinanceStudentId.ym);
+  }
 }
 
-/* 8. PDF (VELİ BİLGİLENDİRME RAPORU) */
-function populatePdfStudents() {
+function renderPdfSelect() {
   const sel = document.getElementById('pdfStudentSelect');
   const prev = sel.value;
-  sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  if (prev && state.students.some(s => s.id === prev)) sel.value = prev;
+  sel.innerHTML = state.students.map(s => `<option value="${s.id}" ${s.id === prev ? 'selected' : ''}>${s.name}</option>`).join('');
+  const mInp = document.getElementById('pdfMonthSelect');
+  if (!mInp.value) {
+    const now = new Date();
+    mInp.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
 }
 
 function renderPdfPreview() {
-  const stId = document.getElementById('pdfStudentSelect').value;
-  const monthVal = document.getElementById('pdfMonthSelect').value;
+  const sid = document.getElementById('pdfStudentSelect').value;
+  const ym = document.getElementById('pdfMonthSelect').value;
+  const st = state.students.find(s => s.id === sid);
   const box = document.getElementById('printableArea');
-
-  const st = state.students.find(s => s.id === stId);
-  if (!st || !monthVal) {
-    box.innerHTML = '<div style="color:var(--muted);">Öğrenci bulunamadı.</div>';
+  if (!st || !ym) {
+    box.innerHTML = '<div style="color:var(--muted);">Rapor için öğrenci seçin.</div>';
     return;
   }
-
-  const lessons = state.lessons
-    .filter(l => l.studentId === st.id && l.date.startsWith(monthVal))
-    .sort((a,b) => a.date.localeCompare(b.date));
-
-  let totalHours = 0, paidAmt = 0, pendingAmt = 0;
-  const rowsHtml = lessons.map((l, idx) => {
-    const amt = st.fee * l.duration;
-    totalHours += l.duration;
-    if (l.status === 'paid') paidAmt += amt;
-    if (l.status === 'unpaid') pendingAmt += amt;
-    const stText = l.status === 'paid' ? 'Ödendi' : (l.status === 'unpaid' ? 'Ödeme Bekliyor' : 'Planlandı');
-    return `<tr>
-      <td>${idx+1}</td>
-      <td>${formatDateShort(l.date)} (${l.time})</td>
-      <td>${l.duration} Sa</td>
-      <td>${stText}</td>
-      <td>₺${amt.toLocaleString('tr-TR')}</td>
-    </tr>`;
-  }).join('');
-
+  const rows = state.lessons.filter(l => l.studentId === sid && (l.date || '').startsWith(ym));
+  const total = rows.reduce((a, b) => a + Number(b.fee || 0), 0);
   box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4f46e5;padding-bottom:8px;">
-      <div>
-        <strong style="font-size:16px;color:#4f46e5;">Özel Ders Takip Pro</strong>
-        <div style="font-size:11px;color:#6b7280;">VELİ BİLGİLENDİRME RAPORU</div>
-      </div>
-      <div style="text-align:right;font-size:11px;">
-        <strong>${st.name}</strong><br>${st.grade} • Dönem: ${monthVal}
-      </div>
-    </div>
+    <div style="font-weight:800;font-size:16px;">Veli Bilgilendirme Raporu</div>
+    <div style="color:var(--muted);margin-bottom:8px;">Öğrenci: <strong>${st.name}</strong> (${st.grade}) • Dönem: <strong>${ym}</strong></div>
     <table class="pdf-table">
-      <thead><tr><th>#</th><th>Tarih / Saat</th><th>Süre</th><th>Durum</th><th>Tutar</th></tr></thead>
-      <tbody>${rowsHtml || '<tr><td colspan="5">Bu dönem için ders kaydı yok.</td></tr>'}</tbody>
+      <thead><tr><th>Tarih</th><th>Saat</th><th>Durum</th><th>Ücret</th></tr></thead>
+      <tbody>
+        ${rows.map(r => `<tr><td>${r.date}</td><td>${r.startTime}</td><td>${r.status === 'paid' ? 'Ödendi' : 'Bekliyor'}</td><td>${formatTL(r.fee)}</td></tr>`).join('')}
+      </tbody>
     </table>
-    <div style="margin-top:12px;background:#f9fafb;padding:10px;border-radius:10px;font-size:12px;">
-      <div>Toplam Ders Saati: <strong>${totalHours} Saat</strong></div>
-      <div style="color:#16a34a;">Ödenen Tutar: <strong>₺${paidAmt.toLocaleString('tr-TR')}</strong></div>
-      <div style="color:#dc2626;">Kalan / Bekleyen Bakiye: <strong>₺${pendingAmt.toLocaleString('tr-TR')}</strong></div>
-    </div>
-  `;
-}
-
-function downloadOrPrintPdf() {
-  window.print();
+    <div style="margin-top:10px;font-weight:800;">Toplam Tutar: ${formatTL(total)}</div>`;
 }
 
 function sharePdfWhatsApp() {
-  const stId = document.getElementById('pdfStudentSelect').value;
-  const monthVal = document.getElementById('pdfMonthSelect').value;
-  const st = state.students.find(s => s.id === stId);
+  const sid = document.getElementById('pdfStudentSelect').value;
+  const ym = document.getElementById('pdfMonthSelect').value;
+  const st = state.students.find(s => s.id === sid);
   if (!st) return;
-
-  const lessons = state.lessons.filter(l => l.studentId === st.id && l.date.startsWith(monthVal));
-  let paidAmt = 0, pendingAmt = 0;
-  lessons.forEach(l => {
-    const amt = st.fee * l.duration;
-    if (l.status === 'paid') paidAmt += amt;
-    if (l.status === 'unpaid') pendingAmt += amt;
-  });
-
-  const msg = `Sayın Veli, *${st.name}* (${st.grade}) öğrencimizin *${monthVal}* dönemi özel ders bilgilendirme özeti:\n• Toplam Ders: ${lessons.length} ders\n• Ödenen: ₺${paidAmt.toLocaleString('tr-TR')}\n• Bekleyen Bakiye: ₺${pendingAmt.toLocaleString('tr-TR')}\n_Özel Ders Takip Pro_`;
-  const cleanPhone = (st.phone || '').replace(/\D/g, '');
-  const waPhone = cleanPhone.startsWith('0') ? '9' + cleanPhone : cleanPhone;
-  const url = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
+  const rows = state.lessons.filter(l => l.studentId === sid && (l.date || '').startsWith(ym));
+  const total = rows.reduce((a, b) => a + Number(b.fee || 0), 0);
+  const text = encodeURIComponent(`${st.name} için ${ym} dönemi ders raporu: Toplam ${rows.length} ders, tutar ${formatTL(total)}.`);
+  const phone = (st.phone || '').replace(/\D/g, '');
+  window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
 }
 
-/* YARDIMCI FONKSİYONLAR & YEDEK YÖNETİMİ */
-function closeModal(id) {
-  if (id === 'studentMonthLessonsModal') activeFinanceStudentId = null;
-  document.getElementById(id).classList.remove('open');
-}
-function openSettingsModal() { document.getElementById('settingsModal').classList.add('open'); }
-
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `ozel-ders-takip-yedek-${formatDateISO(new Date())}.json`;
-  a.click();
-}
-
-function triggerRestoreBackup() {
-  const input = document.getElementById('restoreBackupInput');
-  if (!input) return;
-  input.value = '';
-  input.click();
-}
-
-function handleRestoreFile(event) {
-  const file = event && event.target && event.target.files ? event.target.files[0] : null;
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.lessons)) {
-        alert('Geçersiz yedek dosyası! Lütfen uygulamadan aldığınız .json yedeğini seçin.');
-        return;
-      }
-      if (!confirm('Seçilen yedek geri yüklensin mi? Mevcut öğrenci ve ders kayıtları bu yedekle güncellenecektir.')) {
-        return;
-      }
-      state = {
-        students: parsed.students,
-        lessons: parsed.lessons
-      };
-      saveState();
-      closeModal('settingsModal');
-      refreshAll();
-      alert('Yedek başarıyla geri yüklendi!');
-    } catch (err) {
-      alert('Yedek dosyası okunamadı. Dosyanın bozuk olmadığından emin olun.');
-    }
-  };
-  reader.readAsText(file, 'utf-8');
-}
-
-function getMonday(d) {
-  const date = new Date(d);
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(date.setDate(diff));
-}
-function parseDate(iso) {
-  const [y,m,d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-function formatDateISO(d) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function formatDateShort(iso) {
-  const d = parseDate(iso);
-  return `${d.getDate()} ${MONTHS_TR[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
-}
-
-init();
+renderAll();
 </script>
 </body>
 </html>
