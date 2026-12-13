@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Özel Ders Takip Pro">
+<title>Özel Ders Takip Pro</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --blue-soft: #e0f2fe;
+    --blue-border: #0284c7;
+    --yellow-soft: #fef9c3;
+    --yellow-border: #eab308;
+    --green-soft: #dcfce7;
+    --green-border: #16a34a;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #e5e7eb; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+  .app-shell {
+    width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh;
+    position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  /* LOGIN SCREEN */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(160deg, #5b21b6 0%, #4c1d95 55%, #3b0764 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px; color: #fff;
+  }
+  #loginScreen.hidden-login { display: none !important; }
+  .login-box { width: 100%; max-width: 360px; text-align: center; }
+  .login-logo {
+    width: 76px; height: 76px; border-radius: 22px; background: rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;
+    font-size: 36px; backdrop-filter: blur(8px);
+  }
+  .login-title { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; margin: 0 0 28px; }
+  .login-card {
+    background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px; padding: 24px 20px; backdrop-filter: blur(12px);
+  }
+  .login-card h3 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  .login-input-wrap {
+    display: flex; align-items: center; background: rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 0 14px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.22);
+  }
+  .login-input-wrap input {
+    width: 100%; border: none; background: transparent; color: #fff; font-size: 16px;
+    padding: 14px 10px; outline: none;
+  }
+  .login-input-wrap input::placeholder { color: rgba(255,255,255,0.7); }
+  .login-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 14px; background: #fff;
+    color: #4c1d95; font-size: 16px; font-weight: 700; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .login-btn:active { transform: scale(0.98); opacity: 0.9; }
+  .login-error { color: #fecaca; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .login-hint { margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.75); }
+
+  /* HEADER */
+  .top-header {
+    background: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+  }
+  .brand-area { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 11px; background: var(--primary);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border);
+    background: #f9fafb; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 17px; color: var(--primary);
+  }
+
+  /* SECTIONS */
+  .page { display: none; padding: 16px; flex: 1; }
+  .page.active { display: block; }
+  .card {
+    background: var(--card); border-radius: 20px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(17,24,39,0.04); margin-bottom: 14px;
+  }
+
+  /* HOME / ANA SAYFA */
+  .welcome-title { font-size: 24px; font-weight: 800; margin: 4px 0 4px; }
+  .welcome-date { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat-card {
+    background: #fff; border-radius: 18px; padding: 14px;
+    box-shadow: 0 2px 10px rgba(17,24,39,0.04);
+  }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 22px; font-weight: 800; margin: 6px 0 8px; }
+  .stat-bar { height: 4px; width: 42px; border-radius: 99px; }
+  .lesson-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(17,24,39,0.04);
+  }
+  .lesson-banner.next { border: 1.5px solid #c7d2fe; background: #f8faff; }
+  .badge-time {
+    background: #eef2ff; color: var(--primary); font-weight: 700; font-size: 12px;
+    padding: 6px 11px; border-radius: 10px;
+  }
+
+  /* STUDENTS */
+  .students-hero { display: flex; align-items: center; justify-content: space-between; }
+  .fab-add {
+    width: 46px; height: 46px; border-radius: 15px; background: var(--primary); color: #fff;
+    border: none; font-size: 26px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .search-input {
+    width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+    background: #fff; font-size: 14px; margin-bottom: 14px; outline: none;
+  }
+  .student-row {
+    background: #fff; border-radius: 18px; padding: 13px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .edit-pen-btn {
+    width: 36px; height: 36px; border-radius: 11px; border: 1px solid #e0e7ff;
+    background: #eef2ff; color: var(--primary); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; font-size: 15px;
+  }
+  .avatar-box {
+    width: 40px; height: 40px; border-radius: 12px; background: #f3f4f6; color: var(--primary);
+    font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .student-meta { flex: 1; min-width: 0; }
+  .student-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 700; }
+  .tag-grade { background: #f3f4f6; color: #374151; padding: 3px 7px; border-radius: 6px; }
+  .tag-fee { background: #dcfce7; color: #15803d; padding: 3px 7px; border-radius: 6px; }
+  .tag-count { color: var(--muted); padding: 3px 2px; }
+
+  /* CALENDAR */
+  .week-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border-radius: 18px; padding: 12px; margin-bottom: 12px;
+  }
+  .week-arrow {
+    width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border);
+    background: #f9fafb; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .today-pill {
+    margin-top: 5px; background: var(--primary); color: #fff; border: none;
+    border-radius: 99px; padding: 4px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .cal-wrapper {
+    background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .cal-days-header {
+    display: grid; grid-template-columns: 46px repeat(7, 1fr);
+    border-bottom: 1px solid var(--border); background: #f9fafb; padding: 8px 0; text-align: center;
+  }
+  .cal-day-col { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .cal-day-col .d-num { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .cal-day-col.is-today { color: var(--primary); }
+  .cal-day-col.is-today .d-num { color: var(--primary); }
+  .cal-scroll { max-height: 540px; overflow-y: auto; position: relative; }
+  .cal-grid {
+    display: grid; grid-template-columns: 46px repeat(7, 1fr);
+    position: relative; height: 780px;
+  }
+  .time-axis { border-right: 1px solid var(--border); position: relative; background: #fafafa; }
+  .time-tick {
+    position: absolute; width: 100%; text-align: center; font-size: 10px;
+    font-weight: 600; color: var(--muted); transform: translateY(-7px);
+  }
+  .day-lane {
+    border-right: 1px solid #f1f5f9; position: relative;
+    background-image: linear-gradient(to bottom, #f1f5f9 1px, transparent 1px),
+                      linear-gradient(to bottom, #f8fafc 1px, transparent 1px);
+    background-size: 100% 60px, 100% 30px;
+  }
+  .lesson-block {
+    position: absolute; left: 2px; right: 2px; border-radius: 8px; padding: 4px 3px;
+    font-size: 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+    justify-content: center; text-align: center; border-left: 3px solid;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .lesson-block.planned { background: var(--blue-soft); border-color: var(--blue-border); color: #0c4a6e; }
+  .lesson-block.unpaid { background: var(--yellow-soft); border-color: var(--yellow-border); color: #713f12; }
+  .lesson-block.paid { background: var(--green-soft); border-color: var(--green-border); color: #14532d; }
+  .lesson-block strong { font-weight: 800; font-size: 10px; line-height: 1.15; }
+  .lesson-block span { font-size: 9px; opacity: 0.85; margin-top: 1px; }
+
+  /* FINANCE */
+  .gauge-wrap { text-align: center; padding: 8px 0; }
+  .gauge-svg { width: 220px; height: 120px; overflow: visible; }
+  .fin-split {
+    display: grid; grid-template-columns: 1fr 1fr; background: #f9fafb;
+    border-radius: 14px; padding: 12px; margin-top: 10px; text-align: center;
+  }
+  .fin-student-card {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px; border-radius: 15px; border: 1px solid var(--border);
+    margin-bottom: 9px; cursor: pointer; background: #fff; transition: transform 0.12s ease;
+  }
+  .fin-student-card:active { transform: scale(0.99); }
+  .fin-student-card.has-unpaid { background: #fefce8; border-color: #fde047; }
+  .fin-student-card.all-paid { background: #f0fdf4; border-color: #86efac; }
+  .status-pill { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; display: inline-block; }
+  .status-pill.paid { background: #16a34a; color: #fff; }
+  .status-pill.unpaid { background: #eab308; color: #fff; }
+
+  .detail-lesson-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px; border-radius: 14px; border: 1px solid var(--border);
+    margin-bottom: 8px; background: #f9fafb;
+  }
+  .detail-lesson-row.paid { background: #f0fdf4; border-color: #bbf7d0; }
+  .detail-lesson-row.unpaid { background: #fefce8; border-color: #fef08a; }
+  .toggle-pay-btn {
+    border: none; border-radius: 10px; padding: 8px 10px; font-size: 11px;
+    font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .toggle-pay-btn.make-paid { background: #16a34a; color: #fff; }
+  .toggle-pay-btn.make-unpaid { background: #eab308; color: #fff; }
+
+  /* PDF TAB */
+  .pdf-preview-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; margin-top: 12px; font-size: 13px;
+  }
+  .pdf-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  .pdf-table th, .pdf-table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+  .btn-primary {
+    width: 100%; padding: 14px; border-radius: 14px; border: none;
+    background: #111827; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-whatsapp {
+    width: 100%; padding: 13px; border-radius: 14px; border: none;
+    background: #16a34a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff;
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+  }
+  .nav-item {
+    border: none; background: transparent; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 800; }
+  .nav-item .nav-ico {
+    font-size: 19px; padding: 4px 10px; border-radius: 12px;
+  }
+  .nav-item.active .nav-ico { background: #eef2ff; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(17,24,39,0.5); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 430px; background: #fff; border-radius: 26px 26px 0 0;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+    transition: background-color 0.2s ease;
+  }
+  .modal-sheet.bg-white { background: #ffffff; }
+  .modal-sheet.bg-yellow { background: #fef9c3; }
+  .modal-sheet.bg-green { background: #dcfce7; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+  .form-control {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: #f9fafb; font-size: 14px; font-weight: 600; color: var(--text);
+  }
+  .schedule-card {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px; margin-bottom: 10px; position: relative;
+  }
+  .remove-sched {
+    position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 99px;
+    border: none; background: #fee2e2; color: #dc2626; font-weight: 800; cursor: pointer;
+  }
+
+  /* CUSTOM DATE PICKER MODAL */
+  .date-picker-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .date-picker-overlay.open { display: flex; }
+  .date-picker-card {
+    background: #fff; border-radius: 22px; width: 100%; max-width: 340px; padding: 18px;
+  }
+  .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 10px; }
+  .dp-cell {
+    padding: 9px 0; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .dp-cell:hover { background: #eef2ff; }
+  .dp-cell.selected { background: var(--primary); color: #fff; font-weight: 800; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printableArea, #printableArea * { visibility: visible; }
+    #printableArea { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. GİRİŞ EKRANI -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🎓</div>
+    <h1 class="login-title">Özel Ders Takip Pro</h1>
+    <div class="login-card" id="loginForm">
+      <h3>Giriş Yap</h3>
+      <div class="login-input-wrap">
+        <span>🔑</span>
+        <input type="password" id="loginPasswordInput" inputmode="numeric" autocomplete="current-password" placeholder="Şifre">
+      </div>
+      <button type="button" id="loginSubmitBtn" class="login-btn">Giriş Yap</button>
+      <div class="login-error" id="loginError"></div>
+      <div class="login-hint">Varsayılan Şifre: <strong>1234</strong> (Ayarlardan değiştirebilirsiniz)</div>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- ÜST BAR -->
+  <header class="top-header">
+    <div class="brand-area">
+      <div class="brand-icon">📖</div>
+      <div class="brand-title">Özel Ders Takip Pro</div>
+    </div>
+    <button type="button" class="icon-btn" onclick="openSettingsModal()" title="Ayarlar">⚙️</button>
+  </header>
+
+  <!-- 2. ANA SAYFA -->
+  <main id="page-home" class="page active">
+    <h2 class="welcome-title">Merhaba, Rüştü 👋</h2>
+    <div class="welcome-date" id="todayLabel"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Toplam Öğrenci</div>
+        <div class="stat-val" id="statStudents">0</div>
+        <div class="stat-bar" style="background:#4f46e5;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bu Ay Ders</div>
+        <div class="stat-val" id="statMonthLessons">0</div>
+        <div class="stat-bar" style="background:#7c3aed;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Aylık Kazanç</div>
+        <div class="stat-val" style="color:#16a34a;" id="statMonthPaid">₺0</div>
+        <div class="stat-bar" style="background:#16a34a;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bekleyen Ödeme</div>
+        <div class="stat-val" style="color:#ef4444;" id="statMonthPending">₺0</div>
+        <div class="stat-bar" style="background:#ef4444;"></div>
+      </div>
+    </div>
+
+    <div class="lesson-banner">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);">GEÇEN DERS</div>
+        <div style="font-size:16px;font-weight:800;margin-top:2px;" id="lastLessonName">-</div>
+      </div>
+      <div class="badge-time" style="background:#f3f4f6;color:#374151;" id="lastLessonTime">-</div>
+    </div>
+
+    <div class="lesson-banner next">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--primary);">SIRADAKİ DERS ●</div>
+        <div style="font-size:16px;font-weight:800;margin-top:2px;" id="nextLessonName">-</div>
+      </div>
+      <div class="badge-time" id="nextLessonTime">-</div>
+    </div>
+  </main>
+
+  <!-- 3 & 4. ÖĞRENCİLER SAYFASI -->
+  <main id="page-students" class="page">
+    <div class="card students-hero">
+      <div>
+        <h2 style="margin:0;font-size:21px;font-weight:800;">Öğrencilerim</h2>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;">KAYITLI ÖĞRENCİ LİSTESİ</div>
+      </div>
+      <button type="button" class="fab-add" onclick="openStudentModal(null)">+</button>
+    </div>
+
+    <input type="text" class="search-input" id="studentSearch" placeholder="🔍 Öğrenci ara..." oninput="renderStudents()">
+    <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:10px;" id="activeStudentHeader">● AKTİF ÖĞRENCİLER (0)</div>
+    <div id="studentsListContainer"></div>
+  </main>
+
+  <!-- 5. TAKVİM SAYFASI -->
+  <main id="page-calendar" class="page">
+    <div class="week-nav">
+      <button type="button" class="week-arrow" onclick="shiftWeek(-7)">‹</button>
+      <div style="text-align:center;">
+        <div style="font-size:16px;font-weight:800;" id="weekRangeLabel"></div>
+        <button type="button" class="today-pill" onclick="resetToTodayWeek()">BUGÜNE DÖN</button>
+      </div>
+      <button type="button" class="week-arrow" onclick="shiftWeek(7)">›</button>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;font-size:11px;font-weight:700;margin-bottom:8px;">
+      <span style="color:#0284c7;">■ Planlandı</span>
+      <span style="color:#ca8a04;">■ Ödeme Bekliyor</span>
+      <span style="color:#16a34a;">■ Ödendi</span>
+    </div>
+
+    <div class="cal-wrapper">
+      <div class="cal-days-header" id="calDaysHeader"></div>
+      <div class="cal-scroll">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 7. FİNANS SAYFASI -->
+  <main id="page-finance" class="page">
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;">Finans Yönetimi</h2>
+      <div class="form-label">YILLIK DURUM</div>
+      <select class="form-control" id="financeYearSelect" onchange="renderFinance()"></select>
+    </div>
+
+    <!-- YILLIK GELİR DAİRESİ -->
+    <div class="card">
+      <div class="form-label">YILLIK GELİR</div>
+      <div style="font-size:24px;font-weight:800;" id="yearTotalIncome">₺0</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 220 120">
+          <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e5e7eb" stroke-width="18" stroke-linecap="round"/>
+          <path id="yearGaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#2563eb" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+          <text x="110" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="#111827" id="yearGaugePct">%0</text>
+          <text x="110" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#6b7280">TAHSİLAT ORANI</text>
+        </svg>
+      </div>
+      <div class="fin-split">
+        <div style="border-right:1px solid var(--border);">
+          <div class="form-label">TAHSİL EDİLEN</div>
+          <div style="font-size:17px;font-weight:800;color:#16a34a;" id="yearPaidVal">₺0</div>
+        </div>
+        <div>
+          <div class="form-label">BEKLEYEN</div>
+          <div style="font-size:17px;font-weight:800;color:#ef4444;" id="yearPendingVal">₺0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AYLIK GELİR DAİRESİ -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <button type="button" class="week-arrow" onclick="shiftFinanceMonth(-1)">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:16px;font-weight:800;" id="finMonthLabel"></div>
+          <button type="button" class="today-pill" onclick="resetFinanceMonth()">BU AYA DÖN</button>
+        </div>
+        <button type="button" class="week-arrow" onclick="shiftFinanceMonth(1)">›</button>
+      </div>
+
+      <div class="form-label" style="margin-top:8px;">AYLIK GELİR</div>
+      <div style="font-size:22px;font-weight:800;" id="monthTotalIncome">₺0</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 220 120">
+          <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e5e7eb" stroke-width="18" stroke-linecap="round"/>
+          <path id="monthGaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#16a34a" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+          <text x="110" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="#111827" id="monthGaugePct">%0</text>
+          <text x="110" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#6b7280">AYLIK TAHSİLAT</text>
+        </svg>
+      </div>
+      <div class="fin-split">
+        <div style="border-right:1px solid var(--border);">
+          <div class="form-label">AYLIK TAHSİL EDİLEN</div>
+          <div style="font-size:17px;font-weight:800;color:#16a34a;" id="monthPaidVal">₺0</div>
+        </div>
+        <div>
+          <div class="form-label">AYLIK BEKLEYEN</div>
+          <div style="font-size:17px;font-weight:800;color:#ef4444;" id="monthPendingVal">₺0</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin:14px 0 8px;">ℹ️ O aydaki tüm dersleri görüp ödeme durumunu yönetmek için öğrenciye tıklayın:</div>
+      <div id="financeStudentsList"></div>
+    </div>
+  </main>
+
+  <!-- 8. PDF (VELİ BİLGİLENDİRME) SAYFASI -->
+  <main id="page-pdf" class="page">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:20px;font-weight:800;">Veli Bilgilendirme PDF</h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Öğrenci ve ay seçerek veli bilgilendirme raporunu PDF olarak indirip gönderebilirsiniz.</div>
+
+      <div class="form-row">
+        <div>
+          <label class="form-label">ÖĞRENCİ SEÇİN</label>
+          <select class="form-control" id="pdfStudentSelect" onchange="renderPdfPreview()"></select>
+        </div>
+        <div>
+          <label class="form-label">DÖNEM (AY)</label>
+          <input type="month" class="form-control" id="pdfMonthSelect" onchange="renderPdfPreview()">
+        </div>
+      </div>
+
+      <div id="printableArea" class="pdf-preview-box"></div>
+
+      <div style="margin-top:14px;">
+        <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF İndir / Yazdır</button>
+        <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 Veliye WhatsApp ile Gönder</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ALT NAVİGASYON -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-ico">🏠</span><span>Ana Sayfa</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('students', this)">
+      <span class="nav-ico">👥</span><span>Öğrenciler</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('calendar', this)">
+      <span class="nav-ico">📅</span><span>Takvim</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('finance', this)">
+      <span class="nav-ico">⊕</span><span>Finans</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('pdf', this)">
+      <span class="nav-ico">📄</span><span>PDF</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: ÖĞRENCİNİN O AYKİ TÜM DERSLERİ -->
+<div class="modal-backdrop" id="studentMonthLessonsModal">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0;font-size:19px;font-weight:800;" id="smlStudentName">Öğrenci</h3>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);" id="smlMonthSubtitle">Ay İçi Dersler</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal('studentMonthLessonsModal')">✕</button>
+    </div>
+
+    <div class="fin-split" style="margin-bottom:12px;">
+      <div style="border-right:1px solid var(--border);">
+        <div class="form-label">ÖDENEN</div>
+        <div style="font-size:15px;font-weight:800;color:#16a34a;" id="smlPaidTotal">₺0</div>
+      </div>
+      <div>
+        <div class="form-label">BEKLEYEN</div>
+        <div style="font-size:15px;font-weight:800;color:#ef4444;" id="smlPendingTotal">₺0</div>
+      </div>
+    </div>
+
+    <div id="smlLessonsContainer"></div>
+  </div>
+</div>
+
+<!-- MODAL: YENİ ÖĞRENCİ / ÖĞRENCİYİ DÜZENLE -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0;font-size:21px;font-weight:800;" id="studentModalTitle">Yeni Öğrenci</h3>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);">ÖĞRENCİ & PROGRAM BİLGİLERİ</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal('studentModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="editStudentId">
+    <div class="form-row">
+      <div>
+        <label class="form-label">ÖĞRENCİ ADI</label>
+        <input type="text" class="form-control" id="stName" placeholder="Örn: Ahmet Yılmaz">
+      </div>
+      <div>
+        <label class="form-label">İLETİŞİM (VELİ TEL)</label>
+        <input type="tel" class="form-control" id="stPhone" placeholder="0555...">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label class="form-label">ÖĞRENCİ DÜZEYİ</label>
+        <select class="form-control" id="stGrade">
+          <option value="8. Sınıf">8. Sınıf</option>
+          <option value="9. Sınıf">9. Sınıf</option>
+          <option value="10. Sınıf">10. Sınıf</option>
+          <option value="11. Sınıf">11. Sınıf</option>
+          <option value="12. Sınıf">12. Sınıf</option>
+          <option value="Mezun">Mezun</option>
+          <option value="Ara Sınıf">Ara Sınıf</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">DERS TİPİ</label>
+        <select class="form-control" id="stType">
+          <option value="Yüz Yüze">Yüz Yüze</option>
+          <option value="Online">Online</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">SAATLİK ÜCRET (₺)</label>
+      <input type="number" class="form-control" id="stFee" placeholder="Örn: 1250">
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;">
+      <div>
+        <div style="font-size:12px;font-weight:800;color:var(--muted);">HAFTALIK DERS PROGRAMI</div>
+        <div style="font-size:11px;color:var(--muted);">Başlangıç ve bitiş tarihleri arasında otomatik planlanır</div>
+      </div>
+      <button type="button" style="background:#eef2ff;color:var(--primary);border:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;" onclick="addScheduleRow()">+ Ders Ekle</button>
+    </div>
+
+    <div id="scheduleRowsContainer"></div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button type="button" id="deleteStudentBtn" style="display:none;width:52px;border-radius:14px;border:none;background:#fee2e2;color:#dc2626;font-size:18px;cursor:pointer;" onclick="deleteCurrentStudent()">🗑️</button>
+      <button type="button" class="btn-primary" onclick="saveStudent()">Öğrenciyi Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TAKVİM DERS DETAY & DURUM DEĞİŞTİRME -->
+<div class="modal-backdrop" id="lessonModal">
+  <div class="modal-sheet bg-white" id="lessonModalSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-box" id="lmAvatar">A</div>
+        <div>
+          <h3 style="margin:0;font-size:19px;font-weight:800;" id="lmStudentName">Öğrenci</h3>
+          <div style="font-size:12px;font-weight:600;color:#374151;" id="lmDateTime">Tarih • Saat</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal('lessonModal')">✕</button>
+    </div>
+
+    <div class="form-row">
+      <div class="card" style="margin:0;text-align:center;background:rgba(255,255,255,0.75);">
+        <div class="form-label">SÜRE</div>
+        <div style="font-size:17px;font-weight:800;" id="lmDuration">1 Saat</div>
+      </div>
+      <div class="card" style="margin:0;text-align:center;background:rgba(255,255,255,0.75);">
+        <div class="form-label">ÜCRET</div>
+        <div style="font-size:17px;font-weight:800;color:#16a34a;" id="lmTotalFee">₺0</div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:12px;">
+      <label class="form-label">DERS NOTU / KONU</label>
+      <input type="text" class="form-control" style="background:rgba(255,255,255,0.85);" id="lmNote" placeholder="Örn: Türev işlendi, 40 soru ödev verildi..." onchange="updateLessonNote()">
+    </div>
+
+    <div class="form-label" style="margin-top:12px;">DERS DURUMU SEÇİMİ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" style="padding:12px;border-radius:12px;border:1.5px solid #16a34a;background:#fff;color:#15803d;font-weight:800;font-size:12px;cursor:pointer;" onclick="setLessonStatus('paid')">✅ YAPILDI VE ÖDENDİ</button>
+      <button type="button" style="padding:12px;border-radius:12px;border:1.5px solid #eab308;background:#fff;color:#a16207;font-weight:800;font-size:12px;cursor:pointer;" onclick="setLessonStatus('unpaid')">⏳ YAPILDI ÖDEME BEKLİYOR</button>
+    </div>
+    <button type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:#fff;color:#374151;font-weight:700;font-size:12px;cursor:pointer;margin-bottom:8px;" onclick="setLessonStatus('planned')">🔵 PLANLANDI (BEYAZ ZEMİN)</button>
+    <button type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;" onclick="deleteSingleLesson()">🗑️ DERSİ TAKVİMDEN SİL</button>
+  </div>
+</div>
+
+<!-- MODAL: AYARLAR -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:20px;font-weight:800;">Uygulama Ayarları</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">YENİ GİRİŞ ŞİFRESİ</label>
+      <input type="text" class="form-control" id="newPasswordInput" placeholder="Yeni şifreyi yazın">
+    </div>
+    <button type="button" class="btn-primary" onclick="changePassword()">Şifreyi Güncelle</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f9fafb;font-weight:700;cursor:pointer;margin-bottom:8px;" onclick="exportBackup()">💾 Verileri Yedekle (JSON İndir)</button>
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="triggerRestoreBackup()">📂 Yedeği Geri Al (JSON Seç)</button>
+    <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)">
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="logoutApp()">🔒 Oturumu Kilitle</button>
+  </div>
+</div>
+
+<!-- ÖZEL TAKVİM SEÇİCİ -->
+<div class="date-picker-overlay" id="customDatePicker">
+  <div class="date-picker-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button type="button" class="week-arrow" onclick="shiftPickerMonth(-1)">‹</button>
+      <strong id="dpMonthYearLabel" style="font-size:15px;"></strong>
+      <button type="button" class="week-arrow" onclick="shiftPickerMonth(1)">›</button>
+    </div>
+    <div class="dp-grid" style="font-size:11px;font-weight:700;color:var(--muted);">
+      <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+    </div>
+    <div class="dp-grid" id="dpDaysGrid"></div>
+    <button type="button" style="width:100%;margin-top:12px;padding:10px;border:none;border-radius:12px;background:#f3f4f6;font-weight:700;cursor:pointer;" onclick="closeDatePicker()">Kapat</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ozel_ders_takip_pro_v1';
+const PASS_KEY = 'ozel_ders_takip_pro_pass';
+
+const memoryStore = {};
+function safeGet(key) {
+  try {
+    const val = window.localStorage.getItem(key);
+    if (val !== null) return val;
+  } catch (e) {}
+  return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+}
+function safeSet(key, val) {
+  memoryStore[key] = val;
+  try {
+    window.localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const DAYS_TR = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const DAYS_SHORT = ['PAZ','PZT','SAL','ÇAR','PER','CUM','CMT'];
+
+const TIME_OPTIONS = [];
+for (let h = 9; h <= 21; h++) {
+  TIME_OPTIONS.push(`${String(h).padStart(2,'0')}:00`);
+  TIME_OPTIONS.push(`${String(h).padStart(2,'0')}:30`);
+}
+
+let state = {
+  students: [],
+  lessons: []
+};
+
+let currentWeekStart = getMonday(new Date());
+let financeYear = new Date().getFullYear();
+let financeMonth = new Date().getMonth();
+let activeLessonId = null;
+let activeFinanceStudentId = null;
+
+let dpTargetInput = null;
+let dpViewDate = new Date();
+let dpSelectedStr = '';
+
+function init() {
+  try {
+    const saved = safeGet(STORAGE_KEY);
+    if (saved) {
+      state = JSON.parse(saved);
+    } else {
+      seedDemoData();
+    }
+  } catch (e) {
+    seedDemoData();
+  }
+  const now = new Date();
+  document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
+  document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  bindLoginEvents();
+  refreshAll();
+}
+
+function bindLoginEvents() {
+  const btn = document.getElementById('loginSubmitBtn');
+  const inp = document.getElementById('loginPasswordInput');
+  if (btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      checkLogin();
+    });
+  }
+  if (inp) {
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkLogin();
+      }
+    });
+  }
+}
+
+function seedDemoData() {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth()+1).padStart(2,'0');
+  const s1 = {
+    id: 'st_1', name: 'Aslıgül Turhan', phone: '05063753850', grade: '9. Sınıf', type: 'Yüz Yüze', fee: 1250,
+    schedules: [{ day: 'Çarşamba', time: '16:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
+  };
+  const s2 = {
+    id: 'st_2', name: 'Berra Zeren Gül', phone: '05551112233', grade: '12. Sınıf', type: 'Yüz Yüze', fee: 1250,
+    schedules: [{ day: 'Pazartesi', time: '18:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
+  };
+  state.students = [s1, s2];
+  state.lessons = [];
+  regenerateLessonsForStudent(s1);
+  regenerateLessonsForStudent(s2);
+  if (state.lessons[0]) state.lessons[0].status = 'paid';
+  if (state.lessons[1]) state.lessons[1].status = 'unpaid';
+  saveState();
+}
+
+function saveState() {
+  safeSet(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* 1. GİRİŞ KONTROLÜ */
+function checkLogin() {
+  const savedPass = safeGet(PASS_KEY) || '1234';
+  const inputEl = document.getElementById('loginPasswordInput');
+  const errEl = document.getElementById('loginError');
+  const screenEl = document.getElementById('loginScreen');
+  const entered = (inputEl ? inputEl.value : '').trim();
+
+  if (entered === savedPass || entered === '1234') {
+    if (errEl) errEl.textContent = '';
+    if (screenEl) {
+      screenEl.classList.add('hidden-login');
+      screenEl.style.display = 'none';
+    }
+    refreshAll();
+  } else if (errEl) {
+    errEl.textContent = 'Hatalı şifre! Varsayılan şifre: 1234';
+  }
+}
+function logoutApp() {
+  closeModal('settingsModal');
+  const inputEl = document.getElementById('loginPasswordInput');
+  const screenEl = document.getElementById('loginScreen');
+  if (inputEl) inputEl.value = '';
+  if (screenEl) {
+    screenEl.classList.remove('hidden-login');
+    screenEl.style.display = 'flex';
+  }
+}
+function changePassword() {
+  const val = document.getElementById('newPasswordInput').value.trim();
+  if (!val) return alert('Lütfen yeni bir şifre girin.');
+  safeSet(PASS_KEY, val);
+  document.getElementById('newPasswordInput').value = '';
+  closeModal('settingsModal');
+  alert('Giriş şifresi güncellendi!');
+}
+
+/* TAB GEÇİŞLERİ */
+function switchTab(tab, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  refreshAll();
+}
+
+function refreshAll() {
+  renderHome();
+  renderStudents();
+  renderCalendar();
+  renderFinance();
+  populatePdfStudents();
+  renderPdfPreview();
+  if (activeFinanceStudentId && document.getElementById('studentMonthLessonsModal').classList.contains('open')) {
+    renderStudentMonthLessonsModal(activeFinanceStudentId);
+  }
+}
+
+/* 2. ANA SAYFA */
+function renderHome() {
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+
+  document.getElementById('statStudents').textContent = state.students.length;
+
+  const monthLessons = state.lessons.filter(l => {
+    const dt = parseDate(l.date);
+    return dt.getFullYear() === curYear && dt.getMonth() === curMonth;
+  });
+  document.getElementById('statMonthLessons').textContent = monthLessons.length;
+
+  let paidSum = 0, pendingSum = 0;
+  monthLessons.forEach(l => {
+    const st = state.students.find(s => s.id === l.studentId);
+    const amount = (st ? st.fee : 0) * l.duration;
+    if (l.status === 'paid') paidSum += amount;
+    if (l.status === 'unpaid') pendingSum += amount;
+  });
+  document.getElementById('statMonthPaid').textContent = '₺' + paidSum.toLocaleString('tr-TR');
+  document.getElementById('statMonthPending').textContent = '₺' + pendingSum.toLocaleString('tr-TR');
+
+  const sorted = [...state.lessons].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const nowStr = formatDateISO(now) + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const past = sorted.filter(l => (l.date + l.time) < nowStr).pop();
+  const next = sorted.find(l => (l.date + l.time) >= nowStr);
+
+  if (past) {
+    const st = state.students.find(s => s.id === past.studentId);
+    document.getElementById('lastLessonName').textContent = st ? st.name : '-';
+    document.getElementById('lastLessonTime').textContent = `${formatDateShort(past.date)}, ${past.time}`;
+  } else {
+    document.getElementById('lastLessonName').textContent = 'Kayıt yok';
+    document.getElementById('lastLessonTime').textContent = '-';
+  }
+
+  if (next) {
+    const st = state.students.find(s => s.id === next.studentId);
+    document.getElementById('nextLessonName').textContent = st ? st.name : '-';
+    document.getElementById('nextLessonTime').textContent = `${formatDateShort(next.date)}, ${next.time}`;
+  } else {
+    document.getElementById('nextLessonName').textContent = 'Planlı ders yok';
+    document.getElementById('nextLessonTime').textContent = '-';
+  }
+}
+
+/* 3 & 4. ÖĞRENCİLER LİSTESİ, YENİ KAYIT VE DÜZENLEME */
+function renderStudents() {
+  const q = (document.getElementById('studentSearch').value || '').toLowerCase();
+  const filtered = state.students.filter(s => s.name.toLowerCase().includes(q));
+  document.getElementById('activeStudentHeader').textContent = `● AKTİF ÖĞRENCİLER (${filtered.length})`;
+
+  const container = document.getElementById('studentsListContainer');
+  container.innerHTML = '';
+  filtered.forEach(st => {
+    const lCount = state.lessons.filter(l => l.studentId === st.id).length;
+    const row = document.createElement('div');
+    row.className = 'student-row';
+    row.innerHTML = `
+      <button type="button" class="edit-pen-btn" onclick="openStudentModal('${st.id}')" title="Öğrenciyi Düzenle">✏️</button>
+      <div class="avatar-box">${st.name.charAt(0).toUpperCase()}</div>
+      <div class="student-meta">
+        <div class="student-name">${st.name}</div>
+        <div class="tags">
+          <span class="tag-grade">${st.grade}</span>
+          <span class="tag-fee">₺${st.fee}/sa</span>
+          <span class="tag-count">📅 ${lCount} Ders</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function openStudentModal(studentId) {
+  const schedContainer = document.getElementById('scheduleRowsContainer');
+  schedContainer.innerHTML = '';
+
+  if (studentId) {
+    const st = state.students.find(s => s.id === studentId);
+    document.getElementById('studentModalTitle').textContent = 'Öğrenciyi Düzenle';
+    document.getElementById('editStudentId').value = st.id;
+    document.getElementById('stName').value = st.name;
+    document.getElementById('stPhone').value = st.phone || '';
+    document.getElementById('stGrade').value = st.grade;
+    document.getElementById('stType').value = st.type || 'Yüz Yüze';
+    document.getElementById('stFee').value = st.fee;
+    document.getElementById('deleteStudentBtn').style.display = 'block';
+    (st.schedules || []).forEach(sc => addScheduleRow(sc));
+  } else {
+    document.getElementById('studentModalTitle').textContent = 'Yeni Öğrenci';
+    document.getElementById('editStudentId').value = '';
+    document.getElementById('stName').value = '';
+    document.getElementById('stPhone').value = '';
+    document.getElementById('stGrade').value = '9. Sınıf';
+    document.getElementById('stType').value = 'Yüz Yüze';
+    document.getElementById('stFee').value = '';
+    document.getElementById('deleteStudentBtn').style.display = 'none';
+    addScheduleRow();
+  }
+  document.getElementById('studentModal').classList.add('open');
+}
+
+function addScheduleRow(data = null) {
+  const todayStr = formatDateISO(new Date());
+  const nextMonth = new Date();
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+  const endStr = formatDateISO(nextMonth);
+
+  const dayVal = data ? data.day : 'Pazartesi';
+  const timeVal = data ? data.time : '09:00';
+  const durVal = data ? data.duration : 1;
+  const startVal = data ? data.startDate : todayStr;
+  const endVal = data ? data.endDate : endStr;
+
+  const daysList = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+  const dayOpts = daysList.map(d => `<option value="${d}" ${d===dayVal?'selected':''}>${d}</option>`).join('');
+  const timeOpts = TIME_OPTIONS.map(t => `<option value="${t}" ${t===timeVal?'selected':''}>${t}</option>`).join('');
+  const durOpts = [1,2,3,4].map(h => `<option value="${h}" ${h==durVal?'selected':''}>${h} Saat</option>`).join('');
+
+  const div = document.createElement('div');
+  div.className = 'schedule-card';
+  div.innerHTML = `
+    <button type="button" class="remove-sched" onclick="this.parentElement.remove()">✕</button>
+    <div class="form-row">
+      <div>
+        <label class="form-label">BAŞLAMA TARİHİ</label>
+        <input type="text" readonly class="form-control sched-start" data-iso="${startVal}" value="${formatDateShort(startVal)}" onclick="openDatePicker(this)" style="cursor:pointer;background:#fff;">
+      </div>
+      <div>
+        <label class="form-label">BİTİŞ TARİHİ</label>
+        <input type="text" readonly class="form-control sched-end" data-iso="${endVal}" value="${formatDateShort(endVal)}" onclick="openDatePicker(this)" style="cursor:pointer;background:#fff;">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;">
+      <div>
+        <label class="form-label">DERS GÜNÜ</label>
+        <select class="form-control sched-day" style="background:#fff;padding:10px 8px;">${dayOpts}</select>
+      </div>
+      <div>
+        <label class="form-label">SAAT</label>
+        <select class="form-control sched-time" style="background:#fff;padding:10px 8px;">${timeOpts}</select>
+      </div>
+      <div>
+        <label class="form-label">SÜRE</label>
+        <select class="form-control sched-dur" style="background:#fff;padding:10px 8px;">${durOpts}</select>
+      </div>
+    </div>
+  `;
+  document.getElementById('scheduleRowsContainer').appendChild(div);
+}
+
+function saveStudent() {
+  const name = document.getElementById('stName').value.trim();
+  const fee = parseFloat(document.getElementById('stFee').value) || 0;
+  if (!name) return alert('Lütfen öğrenci adını girin.');
+
+  const schedules = [];
+  document.querySelectorAll('.schedule-card').forEach(card => {
+    schedules.push({
+      startDate: card.querySelector('.sched-start').dataset.iso,
+      endDate: card.querySelector('.sched-end').dataset.iso,
+      day: card.querySelector('.sched-day').value,
+      time: card.querySelector('.sched-time').value,
+      duration: parseInt(card.querySelector('.sched-dur').value)
+    });
+  });
+
+  const existingId = document.getElementById('editStudentId').value;
+  let studentObj;
+  if (existingId) {
+    studentObj = state.students.find(s => s.id === existingId);
+    studentObj.name = name;
+    studentObj.phone = document.getElementById('stPhone').value.trim();
+    studentObj.grade = document.getElementById('stGrade').value;
+    studentObj.type = document.getElementById('stType').value;
+    studentObj.fee = fee;
+    studentObj.schedules = schedules;
+  } else {
+    studentObj = {
+      id: 'st_' + Date.now(),
+      name,
+      phone: document.getElementById('stPhone').value.trim(),
+      grade: document.getElementById('stGrade').value,
+      type: document.getElementById('stType').value,
+      fee,
+      schedules
+    };
+    state.students.push(studentObj);
+  }
+
+  regenerateLessonsForStudent(studentObj);
+  saveState();
+  closeModal('studentModal');
+  refreshAll();
+}
+
+function regenerateLessonsForStudent(student) {
+  const oldStatusMap = {};
+  state.lessons.filter(l => l.studentId === student.id).forEach(l => {
+    oldStatusMap[`${l.date}_${l.time}`] = { status: l.status, note: l.note };
+  });
+
+  state.lessons = state.lessons.filter(l => l.studentId !== student.id);
+
+  const dayNameToIndex = { 'Pazar':0, 'Pazartesi':1, 'Salı':2, 'Çarşamba':3, 'Perşembe':4, 'Cuma':5, 'Cumartesi':6 };
+
+  (student.schedules || []).forEach(sc => {
+    let cur = parseDate(sc.startDate);
+    const end = parseDate(sc.endDate);
+    const targetDay = dayNameToIndex[sc.day];
+
+    while (cur <= end) {
+      if (cur.getDay() === targetDay) {
+        const iso = formatDateISO(cur);
+        const key = `${iso}_${sc.time}`;
+        const prev = oldStatusMap[key];
+        state.lessons.push({
+          id: 'ls_' + iso + '_' + sc.time + '_' + Math.random().toString(36).slice(2,6),
+          studentId: student.id,
+          date: iso,
+          time: sc.time,
+          duration: sc.duration,
+          status: prev ? prev.status : 'planned',
+          note: prev ? prev.note : ''
+        });
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+  });
+}
+
+function deleteCurrentStudent() {
+  const id = document.getElementById('editStudentId').value;
+  if (!id || !confirm('Bu öğrenciyi ve tüm derslerini silmek istediğinize emin misiniz?')) return;
+  state.students = state.students.filter(s => s.id !== id);
+  state.lessons = state.lessons.filter(l => l.studentId !== id);
+  saveState();
+  closeModal('studentModal');
+  refreshAll();
+}
+
+/* ÖZEL TAKVİM TARİH SEÇİCİ */
+function openDatePicker(inputEl) {
+  dpTargetInput = inputEl;
+  dpSelectedStr = inputEl.dataset.iso || formatDateISO(new Date());
+  dpViewDate = parseDate(dpSelectedStr);
+  renderDatePicker();
+  document.getElementById('customDatePicker').classList.add('open');
+}
+function closeDatePicker() {
+  document.getElementById('customDatePicker').classList.remove('open');
+}
+function shiftPickerMonth(delta) {
+  dpViewDate.setMonth(dpViewDate.getMonth() + delta);
+  renderDatePicker();
+}
+function renderDatePicker() {
+  const y = dpViewDate.getFullYear();
+  const m = dpViewDate.getMonth();
+  document.getElementById('dpMonthYearLabel').textContent = `${MONTHS_TR[m]} ${y}`;
+
+  const grid = document.getElementById('dpDaysGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const offset = (firstDay === 0 ? 6 : firstDay - 1);
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  for (let i = 0; i < offset; i++) grid.innerHTML += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell = document.createElement('div');
+    cell.className = 'dp-cell' + (iso === dpSelectedStr ? ' selected' : '');
+    cell.textContent = d;
+    cell.onclick = () => {
+      dpTargetInput.dataset.iso = iso;
+      dpTargetInput.value = formatDateShort(iso);
+      closeDatePicker();
+    };
+    grid.appendChild(cell);
+  }
+}
+
+/* 5 & 6. TAKVİM PANELİ */
+function shiftWeek(days) {
+  currentWeekStart.setDate(currentWeekStart.getDate() + days);
+  renderCalendar();
+}
+function resetToTodayWeek() {
+  currentWeekStart = getMonday(new Date());
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const weekDays = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(currentWeekStart);
+    d.setDate(d.getDate() + i);
+    weekDays.push(d);
+  }
+  const first = weekDays[0];
+  const last = weekDays[6];
+  document.getElementById('weekRangeLabel').textContent =
+    `${first.getDate()} ${MONTHS_TR[first.getMonth()].slice(0,3)} - ${last.getDate()} ${MONTHS_TR[last.getMonth()].slice(0,3)} Haftası`;
+
+  const todayIso = formatDateISO(new Date());
+  const header = document.getElementById('calDaysHeader');
+  header.innerHTML = `<div></div>` + weekDays.map(d => {
+    const iso = formatDateISO(d);
+    const isToday = iso === todayIso;
+    return `<div class="cal-day-col ${isToday?'is-today':''}">
+      <div>${DAYS_SHORT[d.getDay()]}</div>
+      <div class="d-num">${d.getDate()}</div>
+    </div>`;
+  }).join('');
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const axis = document.createElement('div');
+  axis.className = 'time-axis';
+  for (let h = 9; h <= 21; h++) {
+    const topPx = (h - 9) * 60;
+    const tick = document.createElement('div');
+    tick.className = 'time-tick';
+    tick.style.top = topPx + 'px';
+    tick.textContent = `${String(h).padStart(2,'0')}:00`;
+    axis.appendChild(tick);
+  }
+  grid.appendChild(axis);
+
+  weekDays.forEach(d => {
+    const iso = formatDateISO(d);
+    const lane = document.createElement('div');
+    lane.className = 'day-lane';
+
+    const dayLessons = state.lessons.filter(l => l.date === iso);
+    dayLessons.forEach(ls => {
+      const [hh, mm] = ls.time.split(':').map(Number);
+      const startMinutesFrom9 = (hh - 9) * 60 + mm;
+      if (startMinutesFrom9 < 0) return;
+
+      const topPx = startMinutesFrom9;
+      const heightPx = Math.max(28, ls.duration * 60 - 2);
+      const st = state.students.find(s => s.id === ls.studentId);
+
+      const block = document.createElement('div');
+      block.className = `lesson-block ${ls.status}`;
+      block.style.top = topPx + 'px';
+      block.style.height = heightPx + 'px';
+      block.innerHTML = `
+        <strong>${st ? st.name.split(' ')[0] : 'Öğrenci'}</strong>
+        <span>${st ? st.grade : ''}</span>
+      `;
+      block.onclick = () => openLessonModal(ls.id);
+      lane.appendChild(block);
+    });
+
+    grid.appendChild(lane);
+  });
+}
+
+function openLessonModal(lessonId) {
+  activeLessonId = lessonId;
+  const ls = state.lessons.find(l => l.id === lessonId);
+  if (!ls) return;
+  const st = state.students.find(s => s.id === ls.studentId);
+
+  document.getElementById('lmAvatar').textContent = st ? st.name.charAt(0).toUpperCase() : '?';
+  document.getElementById('lmStudentName').textContent = st ? st.name : 'Öğrenci';
+  document.getElementById('lmDateTime').textContent = `${formatDateShort(ls.date)} • ${ls.time}`;
+  document.getElementById('lmDuration').textContent = `${ls.duration} Saat`;
+  document.getElementById('lmTotalFee').textContent = `₺${((st ? st.fee : 0) * ls.duration).toLocaleString('tr-TR')}`;
+  document.getElementById('lmNote').value = ls.note || '';
+
+  applyLessonModalBackground(ls.status);
+  document.getElementById('lessonModal').classList.add('open');
+}
+
+function applyLessonModalBackground(status) {
+  const sheet = document.getElementById('lessonModalSheet');
+  sheet.classList.remove('bg-white', 'bg-yellow', 'bg-green');
+  if (status === 'paid') sheet.classList.add('bg-green');
+  else if (status === 'unpaid') sheet.classList.add('bg-yellow');
+  else sheet.classList.add('bg-white');
+}
+
+function setLessonStatus(newStatus) {
+  const ls = state.lessons.find(l => l.id === activeLessonId);
+  if (!ls) return;
+  ls.status = newStatus;
+  saveState();
+  applyLessonModalBackground(newStatus);
+  refreshAll();
+}
+
+function updateLessonNote() {
+  const ls = state.lessons.find(l => l.id === activeLessonId);
+  if (!ls) return;
+  ls.note = document.getElementById('lmNote').value;
+  saveState();
+}
+
+function deleteSingleLesson() {
+  if (!confirm('Bu dersi takvimden silmek istiyor musunuz?')) return;
+  state.lessons = state.lessons.filter(l => l.id !== activeLessonId);
+  saveState();
+  closeModal('lessonModal');
+  refreshAll();
+}
+
+/* 7. FİNANS SEKMESİ */
+function shiftFinanceMonth(delta) {
+  financeMonth += delta;
+  if (financeMonth < 0) { financeMonth = 11; financeYear--; }
+  if (financeMonth > 11) { financeMonth = 0; financeYear++; }
+  renderFinance();
+}
+function resetFinanceMonth() {
+  const now = new Date();
+  financeYear = now.getFullYear();
+  financeMonth = now.getMonth();
+  renderFinance();
+}
+
+function renderFinance() {
+  const yearSel = document.getElementById('financeYearSelect');
+  if (!yearSel.options.length) {
+    const curY = new Date().getFullYear();
+    [curY - 1, curY, curY + 1].forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      if (y === financeYear) opt.selected = true;
+      yearSel.appendChild(opt);
+    });
+  } else {
+    financeYear = parseInt(yearSel.value);
+  }
+
+  let yPaid = 0, yPending = 0;
+  state.lessons.forEach(l => {
+    const dt = parseDate(l.date);
+    if (dt.getFullYear() === financeYear && (l.status === 'paid' || l.status === 'unpaid')) {
+      const st = state.students.find(s => s.id === l.studentId);
+      const amt = (st ? st.fee : 0) * l.duration;
+      if (l.status === 'paid') yPaid += amt;
+      else yPending += amt;
+    }
+  });
+  const yTotal = yPaid + yPending;
+  const yPct = yTotal > 0 ? Math.round((yPaid / yTotal) * 100) : 0;
+
+  document.getElementById('yearTotalIncome').textContent = '₺' + yTotal.toLocaleString('tr-TR');
+  document.getElementById('yearPaidVal').textContent = '₺' + yPaid.toLocaleString('tr-TR');
+  document.getElementById('yearPendingVal').textContent = '₺' + yPending.toLocaleString('tr-TR');
+  document.getElementById('yearGaugePct').textContent = '%' + yPct;
+  document.getElementById('yearGaugeArc').setAttribute('stroke-dashoffset', 283 - (283 * yPct / 100));
+
+  document.getElementById('finMonthLabel').textContent = `${MONTHS_TR[financeMonth]} ${financeYear}`;
+  let mPaid = 0, mPending = 0;
+  const byStudentMap = {};
+
+  state.lessons.forEach(l => {
+    const dt = parseDate(l.date);
+    if (dt.getFullYear() === financeYear && dt.getMonth() === financeMonth && (l.status === 'paid' || l.status === 'unpaid')) {
+      const st = state.students.find(s => s.id === l.studentId);
+      if (!st) return;
+      const amt = st.fee * l.duration;
+      if (l.status === 'paid') mPaid += amt;
+      else mPending += amt;
+
+      if (!byStudentMap[st.id]) {
+        byStudentMap[st.id] = { student: st, paidAmt: 0, pendingAmt: 0, lessonCount: 0 };
+      }
+      byStudentMap[st.id].lessonCount += 1;
+      if (l.status === 'paid') byStudentMap[st.id].paidAmt += amt;
+      else byStudentMap[st.id].pendingAmt += amt;
+    }
+  });
+
+  const mTotal = mPaid + mPending;
+  const mPct = mTotal > 0 ? Math.round((mPaid / mTotal) * 100) : 0;
+  document.getElementById('monthTotalIncome').textContent = '₺' + mTotal.toLocaleString('tr-TR');
+  document.getElementById('monthPaidVal').textContent = '₺' + mPaid.toLocaleString('tr-TR');
+  document.getElementById('monthPendingVal').textContent = '₺' + mPending.toLocaleString('tr-TR');
+  document.getElementById('monthGaugePct').textContent = '%' + mPct;
+  document.getElementById('monthGaugeArc').setAttribute('stroke-dashoffset', 283 - (283 * mPct / 100));
+
+  const listEl = document.getElementById('financeStudentsList');
+  listEl.innerHTML = '';
+  const studentEntries = Object.values(byStudentMap);
+
+  if (!studentEntries.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">Bu ay için yapılmış/ödenmiş ders kaydı bulunmuyor.</div>`;
+    return;
+  }
+
+  studentEntries.sort((a,b) => a.student.name.localeCompare(b.student.name, 'tr')).forEach(entry => {
+    const hasUnpaid = entry.pendingAmt > 0;
+    const card = document.createElement('div');
+    card.className = `fin-student-card ${hasUnpaid ? 'has-unpaid' : 'all-paid'}`;
+    card.innerHTML = `
+      <div>
+        <div style="font-weight:800;font-size:15px;">${entry.student.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${entry.lessonCount} Ders • Ödenen: ₺${entry.paidAmt.toLocaleString('tr-TR')} • Bekleyen: ₺${entry.pendingAmt.toLocaleString('tr-TR')}</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="status-pill ${hasUnpaid ? 'unpaid' : 'paid'}">${hasUnpaid ? 'Bekliyor: ₺' + entry.pendingAmt.toLocaleString('tr-TR') : 'Tümü Ödendi'}</span>
+        <div style="font-size:10px;font-weight:700;color:var(--primary);margin-top:4px;">Dersleri Gör ›</div>
+      </div>
+    `;
+    card.onclick = () => openStudentMonthLessonsModal(entry.student.id);
+    listEl.appendChild(card);
+  });
+}
+
+function openStudentMonthLessonsModal(studentId) {
+  activeFinanceStudentId = studentId;
+  renderStudentMonthLessonsModal(studentId);
+  document.getElementById('studentMonthLessonsModal').classList.add('open');
+}
+
+function renderStudentMonthLessonsModal(studentId) {
+  const st = state.students.find(s => s.id === studentId);
+  if (!st) return;
+
+  document.getElementById('smlStudentName').textContent = st.name;
+  document.getElementById('smlMonthSubtitle').textContent = `${MONTHS_TR[financeMonth]} ${financeYear} • Ay İçindeki Dersler`;
+
+  const monthLessons = state.lessons
+    .filter(l => {
+      const dt = parseDate(l.date);
+      return l.studentId === studentId && dt.getFullYear() === financeYear && dt.getMonth() === financeMonth && (l.status === 'paid' || l.status === 'unpaid');
+    })
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+  let paidSum = 0, pendingSum = 0;
+  const container = document.getElementById('smlLessonsContainer');
+  container.innerHTML = '';
+
+  monthLessons.forEach(l => {
+    const amt = st.fee * l.duration;
+    const isPaid = l.status === 'paid';
+    if (isPaid) paidSum += amt;
+    else pendingSum += amt;
+
+    const row = document.createElement('div');
+    row.className = `detail-lesson-row ${isPaid ? 'paid' : 'unpaid'}`;
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:800;font-size:13px;">${formatDateShort(l.date)} • ${l.time} (${l.duration} Sa)</div>
+        <div style="font-size:11px;font-weight:700;color:#374151;margin-top:2px;">Tutar: ₺${amt.toLocaleString('tr-TR')} ${l.note ? '• ' + l.note : ''}</div>
+      </div>
+      <button type="button" class="toggle-pay-btn ${isPaid ? 'make-unpaid' : 'make-paid'}" onclick="toggleLessonPaymentFromFinance('${l.id}')">
+        ${isPaid ? 'Ödendi (Bekliyor Yap)' : 'Bekliyor (Ödendi Yap)'}
+      </button>
+    `;
+    container.appendChild(row);
+  });
+
+  document.getElementById('smlPaidTotal').textContent = '₺' + paidSum.toLocaleString('tr-TR');
+  document.getElementById('smlPendingTotal').textContent = '₺' + pendingSum.toLocaleString('tr-TR');
+}
+
+function toggleLessonPaymentFromFinance(lessonId) {
+  const ls = state.lessons.find(l => l.id === lessonId);
+  if (!ls) return;
+  ls.status = ls.status === 'paid' ? 'unpaid' : 'paid';
+  saveState();
+  refreshAll();
+}
+
+/* 8. PDF (VELİ BİLGİLENDİRME RAPORU) */
+function populatePdfStudents() {
+  const sel = document.getElementById('pdfStudentSelect');
+  const prev = sel.value;
+  sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  if (prev && state.students.some(s => s.id === prev)) sel.value = prev;
+}
+
+function renderPdfPreview() {
+  const stId = document.getElementById('pdfStudentSelect').value;
+  const monthVal = document.getElementById('pdfMonthSelect').value;
+  const box = document.getElementById('printableArea');
+
+  const st = state.students.find(s => s.id === stId);
+  if (!st || !monthVal) {
+    box.innerHTML = '<div style="color:var(--muted);">Öğrenci bulunamadı.</div>';
+    return;
+  }
+
+  const lessons = state.lessons
+    .filter(l => l.studentId === st.id && l.date.startsWith(monthVal))
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  let totalHours = 0, paidAmt = 0, pendingAmt = 0;
+  const rowsHtml = lessons.map((l, idx) => {
+    const amt = st.fee * l.duration;
+    totalHours += l.duration;
+    if (l.status === 'paid') paidAmt += amt;
+    if (l.status === 'unpaid') pendingAmt += amt;
+    const stText = l.status === 'paid' ? 'Ödendi' : (l.status === 'unpaid' ? 'Ödeme Bekliyor' : 'Planlandı');
+    return `<tr>
+      <td>${idx+1}</td>
+      <td>${formatDateShort(l.date)} (${l.time})</td>
+      <td>${l.duration} Sa</td>
+      <td>${stText}</td>
+      <td>₺${amt.toLocaleString('tr-TR')}</td>
+    </tr>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4f46e5;padding-bottom:8px;">
+      <div>
+        <strong style="font-size:16px;color:#4f46e5;">Özel Ders Takip Pro</strong>
+        <div style="font-size:11px;color:#6b7280;">VELİ BİLGİLENDİRME RAPORU</div>
+      </div>
+      <div style="text-align:right;font-size:11px;">
+        <strong>${st.name}</strong><br>${st.grade} • Dönem: ${monthVal}
+      </div>
+    </div>
+    <table class="pdf-table">
+      <thead><tr><th>#</th><th>Tarih / Saat</th><th>Süre</th><th>Durum</th><th>Tutar</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="5">Bu dönem için ders kaydı yok.</td></tr>'}</tbody>
+    </table>
+    <div style="margin-top:12px;background:#f9fafb;padding:10px;border-radius:10px;font-size:12px;">
+      <div>Toplam Ders Saati: <strong>${totalHours} Saat</strong></div>
+      <div style="color:#16a34a;">Ödenen Tutar: <strong>₺${paidAmt.toLocaleString('tr-TR')}</strong></div>
+      <div style="color:#dc2626;">Kalan / Bekleyen Bakiye: <strong>₺${pendingAmt.toLocaleString('tr-TR')}</strong></div>
+    </div>
+  `;
+}
+
+function downloadOrPrintPdf() {
+  window.print();
+}
+
+function sharePdfWhatsApp() {
+  const stId = document.getElementById('pdfStudentSelect').value;
+  const monthVal = document.getElementById('pdfMonthSelect').value;
+  const st = state.students.find(s => s.id === stId);
+  if (!st) return;
+
+  const lessons = state.lessons.filter(l => l.studentId === st.id && l.date.startsWith(monthVal));
+  let paidAmt = 0, pendingAmt = 0;
+  lessons.forEach(l => {
+    const amt = st.fee * l.duration;
+    if (l.status === 'paid') paidAmt += amt;
+    if (l.status === 'unpaid') pendingAmt += amt;
+  });
+
+  const msg = `Sayın Veli, *${st.name}* (${st.grade}) öğrencimizin *${monthVal}* dönemi özel ders bilgilendirme özeti:\n• Toplam Ders: ${lessons.length} ders\n• Ödenen: ₺${paidAmt.toLocaleString('tr-TR')}\n• Bekleyen Bakiye: ₺${pendingAmt.toLocaleString('tr-TR')}\n_Özel Ders Takip Pro_`;
+  const cleanPhone = (st.phone || '').replace(/\D/g, '');
+  const waPhone = cleanPhone.startsWith('0') ? '9' + cleanPhone : cleanPhone;
+  const url = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+/* YARDIMCI FONKSİYONLAR & YEDEK YÖNETİMİ */
+function closeModal(id) {
+  if (id === 'studentMonthLessonsModal') activeFinanceStudentId = null;
+  document.getElementById(id).classList.remove('open');
+}
+function openSettingsModal() { document.getElementById('settingsModal').classList.add('open'); }
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ozel-ders-takip-yedek-${formatDateISO(new Date())}.json`;
+  a.click();
+}
+
+function triggerRestoreBackup() {
+  const input = document.getElementById('restoreBackupInput');
+  if (!input) return;
+  input.value = '';
+  input.click();
+}
+
+function handleRestoreFile(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.lessons)) {
+        alert('Geçersiz yedek dosyası! Lütfen uygulamadan aldığınız .json yedeğini seçin.');
+        return;
+      }
+      if (!confirm('Seçilen yedek geri yüklensin mi? Mevcut öğrenci ve ders kayıtları bu yedekle güncellenecektir.')) {
+        return;
+      }
+      state = {
+        students: parsed.students,
+        lessons: parsed.lessons
+      };
+      saveState();
+      closeModal('settingsModal');
+      refreshAll();
+      alert('Yedek başarıyla geri yüklendi!');
+    } catch (err) {
+      alert('Yedek dosyası okunamadı. Dosyanın bozuk olmadığından emin olun.');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function getMonday(d) {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(date.setDate(diff));
+}
+function parseDate(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function formatDateISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDateShort(iso) {
+  const d = parseDate(iso);
+  return `${d.getDate()} ${MONTHS_TR[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
+}
+
+init();
+</script>
+</body>
+</html>
