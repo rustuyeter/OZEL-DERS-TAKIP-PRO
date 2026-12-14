@@ -104,7 +104,7 @@
     background: #fff; border-radius: 18px; padding: 14px;
     box-shadow: 0 2px 10px rgba(17,24,39,0.04);
   }
-  .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .stat-label { font-size: 11px; line-height: 1.35; font-weight: 700; color: var(--muted); text-transform: uppercase; }
   .stat-val { font-size: 22px; font-weight: 800; margin: 6px 0 8px; }
   .stat-bar { height: 4px; width: 42px; border-radius: 99px; }
   .lesson-banner {
@@ -175,7 +175,7 @@
   .cal-scroll { max-height: 540px; overflow-y: auto; position: relative; }
   .cal-grid {
     display: grid; grid-template-columns: 46px repeat(7, 1fr);
-    position: relative; height: 780px;
+    position: relative; height: 690px;
   }
   .time-axis { border-right: 1px solid var(--border); position: relative; background: #fafafa; }
   .time-tick {
@@ -334,6 +334,7 @@
       </div>
       <button type="button" id="loginSubmitBtn" class="login-btn">Giriş Yap</button>
       <div class="login-error" id="loginError"></div>
+      <button type="button" onclick="openForgotPasswordModal()" style="display:block;margin:12px auto 0;padding:6px 10px;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:13px;font-weight:700;cursor:pointer;">Şifremi Unuttum</button>
       <div class="login-hint">Varsayılan Şifre: <strong>1234</strong> (Ayarlardan değiştirebilirsiniz)</div>
     </div>
   </div>
@@ -351,7 +352,7 @@
 
   <!-- 2. ANA SAYFA -->
   <main id="page-home" class="page active">
-    <h2 class="welcome-title">Merhaba, Rüştü 👋</h2>
+    <h2 class="welcome-title">Özel Ders Takip Pro</h2>
     <div class="welcome-date" id="todayLabel"></div>
 
     <div class="stats-grid">
@@ -361,7 +362,7 @@
         <div class="stat-bar" style="background:#4f46e5;"></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Bu Ay Ders</div>
+        <div class="stat-label">Bu Ay Planlanan Ders</div>
         <div class="stat-val" id="statMonthLessons">0</div>
         <div class="stat-bar" style="background:#7c3aed;"></div>
       </div>
@@ -374,6 +375,16 @@
         <div class="stat-label">Bekleyen Ödeme</div>
         <div class="stat-val" style="color:#ef4444;" id="statMonthPending">₺0</div>
         <div class="stat-bar" style="background:#ef4444;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statPotentialCurrentLabel">Aralık Potansiyel Aylık Kazanç</div>
+        <div class="stat-val" style="color:#2563eb;" id="statPotentialCurrent">₺0</div>
+        <div class="stat-bar" style="background:#2563eb;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statPotentialNextLabel">Ocak Aylık Potansiyel Kazanç</div>
+        <div class="stat-val" style="color:#7c3aed;" id="statPotentialNext">₺0</div>
+        <div class="stat-bar" style="background:#7c3aed;"></div>
       </div>
     </div>
 
@@ -439,7 +450,7 @@
     <div class="card">
       <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;">Finans Yönetimi</h2>
       <div class="form-label">YILLIK DURUM</div>
-      <select class="form-control" id="financeYearSelect" onchange="renderFinance()"></select>
+      <select class="form-control" id="financeYearSelect" onchange="financeYear=parseInt(this.value,10);renderFinance()"></select>
     </div>
 
     <!-- YILLIK GELİR DAİRESİ -->
@@ -523,8 +534,9 @@
       <div id="printableArea" class="pdf-preview-box"></div>
 
       <div style="margin-top:14px;">
-        <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF İndir / Yazdır</button>
-        <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 Veliye WhatsApp ile Gönder</button>
+        <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF Kaydet / Yazdır</button>
+        <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 WhatsApp'ta Özet Paylaş</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">PDF dosyasını indirdikten sonra WhatsApp'ta belge olarak veliye ekleyebilirsiniz.</div>
       </div>
     </div>
   </main>
@@ -694,11 +706,34 @@
       <input type="text" class="form-control" id="newPasswordInput" placeholder="Yeni şifreyi yazın">
     </div>
     <button type="button" class="btn-primary" onclick="changePassword()">Şifreyi Güncelle</button>
+    <div class="form-group" style="margin-top:18px;">
+      <label class="form-label">PROGRAM SAHİBİ E-POSTA</label>
+      <input type="email" class="form-control" id="ownerEmailInput" placeholder="ornek@eposta.com" autocomplete="email">
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;">Şifre kurtarma işlemi için kullanılacak e-posta adresi.</div>
+    </div>
+    <button type="button" class="btn-primary" onclick="saveOwnerEmail()">E-posta Adresini Kaydet</button>
     <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f9fafb;font-weight:700;cursor:pointer;margin-bottom:8px;" onclick="exportBackup()">💾 Verileri Yedekle (JSON İndir)</button>
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="triggerRestoreBackup()">📂 Yedeği Geri Al (JSON Seç)</button>
     <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)">
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="logoutApp()">🔒 Oturumu Kilitle</button>
+  </div>
+</div>
+
+<!-- MODAL: ŞİFRE KURTARMA -->
+<div class="modal-backdrop" id="forgotPasswordModal">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:20px;font-weight:800;">Şifre Kurtarma</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('forgotPasswordModal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;">Ayarlarda kayıtlı program sahibi e-posta adresinizi girin.</p>
+    <div class="form-group">
+      <label class="form-label">E-POSTA ADRESİ</label>
+      <input type="email" class="form-control" id="recoveryEmailInput" placeholder="E-posta adresiniz" autocomplete="email">
+    </div>
+    <button type="button" class="btn-primary" onclick="requestPasswordRecovery()">Devam Et</button>
+    <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0;">Not: Bu yerel sürümde e-posta gönderimi henüz etkin değildir. Gerçek sıfırlama bağlantısı için güvenli sunucu bağlantısı kurulmalıdır.</p>
   </div>
 </div>
 
@@ -721,6 +756,7 @@
 <script>
 const STORAGE_KEY = 'ozel_ders_takip_pro_v1';
 const PASS_KEY = 'ozel_ders_takip_pro_pass';
+const OWNER_EMAIL_KEY = 'ozel_ders_takip_pro_owner_email';
 
 const memoryStore = {};
 function safeGet(key) {
@@ -800,23 +836,8 @@ function bindLoginEvents() {
 }
 
 function seedDemoData() {
-  const today = new Date();
-  const y = today.getFullYear();
-  const m = String(today.getMonth()+1).padStart(2,'0');
-  const s1 = {
-    id: 'st_1', name: 'Aslıgül Turhan', phone: '05063753850', grade: '9. Sınıf', type: 'Yüz Yüze', fee: 1250,
-    schedules: [{ day: 'Çarşamba', time: '16:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
-  };
-  const s2 = {
-    id: 'st_2', name: 'Berra Zeren Gül', phone: '05551112233', grade: '12. Sınıf', type: 'Yüz Yüze', fee: 1250,
-    schedules: [{ day: 'Pazartesi', time: '18:30', duration: 2, startDate: `${y}-${m}-01`, endDate: `${y}-${m}-28` }]
-  };
-  state.students = [s1, s2];
-  state.lessons = [];
-  regenerateLessonsForStudent(s1);
-  regenerateLessonsForStudent(s2);
-  if (state.lessons[0]) state.lessons[0].status = 'paid';
-  if (state.lessons[1]) state.lessons[1].status = 'unpaid';
+  // İlk kurulumda örnek öğrenci ekleme. Kullanıcının mevcut kayıtlarına dokunulmaz.
+  state = { students: [], lessons: [] };
   saveState();
 }
 
@@ -832,7 +853,7 @@ function checkLogin() {
   const screenEl = document.getElementById('loginScreen');
   const entered = (inputEl ? inputEl.value : '').trim();
 
-  if (entered === savedPass || entered === '1234') {
+  if (entered === savedPass) {
     if (errEl) errEl.textContent = '';
     if (screenEl) {
       screenEl.classList.add('hidden-login');
@@ -842,6 +863,35 @@ function checkLogin() {
   } else if (errEl) {
     errEl.textContent = 'Hatalı şifre! Varsayılan şifre: 1234';
   }
+}
+function openForgotPasswordModal() {
+  const field = document.getElementById('recoveryEmailInput');
+  if (field) field.value = '';
+  document.getElementById('forgotPasswordModal').classList.add('open');
+}
+function saveOwnerEmail() {
+  const field = document.getElementById('ownerEmailInput');
+  const email = (field ? field.value : '').trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert('Lütfen geçerli bir e-posta adresi girin.');
+    return;
+  }
+  safeSet(OWNER_EMAIL_KEY, email);
+  alert('Program sahibi e-posta adresi kaydedildi.');
+}
+function requestPasswordRecovery() {
+  const entered = (document.getElementById('recoveryEmailInput')?.value || '').trim().toLowerCase();
+  const saved = (safeGet(OWNER_EMAIL_KEY) || '').trim().toLowerCase();
+  if (!saved) {
+    alert('Önce uygulama ayarlarından Program Sahibi E-posta adresini kaydedin.');
+    return;
+  }
+  if (!entered || entered !== saved) {
+    alert('Girilen e-posta adresi kayıtlı program sahibi e-posta adresiyle eşleşmiyor.');
+    return;
+  }
+  alert('E-posta adresi doğrulandı. Ancak bu yerel sürüm henüz e-posta gönderemez. Güvenli sunucu bağlantısı kurulduğunda şifre sıfırlama bağlantısı gönderilebilecek.');
+  closeModal('forgotPasswordModal');
 }
 function logoutApp() {
   closeModal('settingsModal');
@@ -906,6 +956,25 @@ function renderHome() {
   });
   document.getElementById('statMonthPaid').textContent = '₺' + paidSum.toLocaleString('tr-TR');
   document.getElementById('statMonthPending').textContent = '₺' + pendingSum.toLocaleString('tr-TR');
+
+  // Potansiyel gelir: seçilen aya planlanmış TÜM dersler; ödeme durumu dikkate alınmaz.
+  const nextMonthDate = new Date(curYear, curMonth + 1, 1);
+  const potentialMonths = [
+    { year: curYear, month: curMonth, labelId: 'statPotentialCurrentLabel', valueId: 'statPotentialCurrent' },
+    { year: nextMonthDate.getFullYear(), month: nextMonthDate.getMonth(), labelId: 'statPotentialNextLabel', valueId: 'statPotentialNext' }
+  ];
+  potentialMonths.forEach(item => {
+    const total = state.lessons.reduce((sum, lesson) => {
+      const lessonDate = parseDate(lesson.date);
+      if (lessonDate.getFullYear() !== item.year || lessonDate.getMonth() !== item.month) return sum;
+      const student = state.students.find(s => s.id === lesson.studentId);
+      return sum + (student ? Number(student.fee || 0) * Number(lesson.duration || 0) : 0);
+    }, 0);
+    document.getElementById(item.labelId).textContent = item.labelId === 'statPotentialCurrentLabel'
+      ? `${MONTHS_TR[item.month]} Potansiyel Aylık Kazanç`
+      : `${MONTHS_TR[item.month]} Aylık Potansiyel Kazanç`;
+    document.getElementById(item.valueId).textContent = '₺' + total.toLocaleString('tr-TR');
+  });
 
   const sorted = [...state.lessons].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   const nowStr = formatDateISO(now) + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -1042,21 +1111,33 @@ function saveStudent() {
   const fee = parseFloat(document.getElementById('stFee').value) || 0;
   if (!name) return alert('Lütfen öğrenci adını girin.');
 
+  const cards = [...document.querySelectorAll('.schedule-card')];
+  if (!cards.length) return alert('Lütfen en az bir ders programı ekleyin.');
+
   const schedules = [];
-  document.querySelectorAll('.schedule-card').forEach(card => {
-    schedules.push({
-      startDate: card.querySelector('.sched-start').dataset.iso,
-      endDate: card.querySelector('.sched-end').dataset.iso,
-      day: card.querySelector('.sched-day').value,
-      time: card.querySelector('.sched-time').value,
-      duration: parseInt(card.querySelector('.sched-dur').value)
-    });
-  });
+  for (const card of cards) {
+    const startDate = card.querySelector('.sched-start').dataset.iso;
+    const endDate = card.querySelector('.sched-end').dataset.iso;
+    const day = card.querySelector('.sched-day').value;
+    const time = card.querySelector('.sched-time').value;
+    const duration = parseInt(card.querySelector('.sched-dur').value, 10);
+    if (!startDate || !endDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+      return alert('Lütfen ders programının başlangıç ve bitiş tarihlerini seçin.');
+    }
+    if (parseDate(startDate) > parseDate(endDate)) {
+      return alert('Bitiş tarihi başlangıç tarihinden önce olamaz.');
+    }
+    if (!TIME_OPTIONS.includes(time) || ![1,2,3,4].includes(duration)) {
+      return alert('Lütfen geçerli ders saati ve süresi seçin.');
+    }
+    schedules.push({ startDate, endDate, day, time, duration });
+  }
 
   const existingId = document.getElementById('editStudentId').value;
   let studentObj;
   if (existingId) {
     studentObj = state.students.find(s => s.id === existingId);
+    if (!studentObj) return alert('Düzenlenecek öğrenci bulunamadı.');
     studentObj.name = name;
     studentObj.phone = document.getElementById('stPhone').value.trim();
     studentObj.grade = document.getElementById('stGrade').value;
@@ -1139,6 +1220,8 @@ function closeDatePicker() {
   document.getElementById('customDatePicker').classList.remove('open');
 }
 function shiftPickerMonth(delta) {
+  // Ayın 29-31. günlerinde ay atlamasını önle.
+  dpViewDate.setDate(1);
   dpViewDate.setMonth(dpViewDate.getMonth() + delta);
   renderDatePicker();
 }
@@ -1207,8 +1290,14 @@ function renderCalendar() {
 
   const axis = document.createElement('div');
   axis.className = 'time-axis';
-  for (let h = 9; h <= 21; h++) {
-    const topPx = (h - 9) * 60;
+  // Takvim görünümü 10:30'da başlar ve 22:00'de biter.
+  const firstTick = document.createElement('div');
+  firstTick.className = 'time-tick';
+  firstTick.style.top = '0px';
+  firstTick.textContent = '10:30';
+  axis.appendChild(firstTick);
+  for (let h = 11; h <= 22; h++) {
+    const topPx = (h * 60) - (10 * 60 + 30);
     const tick = document.createElement('div');
     tick.className = 'time-tick';
     tick.style.top = topPx + 'px';
@@ -1225,11 +1314,13 @@ function renderCalendar() {
     const dayLessons = state.lessons.filter(l => l.date === iso);
     dayLessons.forEach(ls => {
       const [hh, mm] = ls.time.split(':').map(Number);
-      const startMinutesFrom9 = (hh - 9) * 60 + mm;
-      if (startMinutesFrom9 < 0) return;
+      const startMinutesFrom1030 = (hh * 60 + mm) - (10 * 60 + 30);
+      // Görünür saat aralığı 10:30-22:00; aralık dışındaki dersler takvim alanına alınmaz.
+      if (startMinutesFrom1030 < 0 || startMinutesFrom1030 >= 690) return;
 
-      const topPx = startMinutesFrom9;
-      const heightPx = Math.max(28, ls.duration * 60 - 2);
+      const topPx = startMinutesFrom1030;
+      const visibleMinutes = 690 - startMinutesFrom1030;
+      const heightPx = Math.max(18, Math.min(ls.duration * 60 - 2, visibleMinutes - 2));
       const st = state.students.find(s => s.id === ls.studentId);
 
       const block = document.createElement('div');
@@ -1238,7 +1329,7 @@ function renderCalendar() {
       block.style.height = heightPx + 'px';
       block.innerHTML = `
         <strong>${st ? st.name.split(' ')[0] : 'Öğrenci'}</strong>
-        <span>${st ? st.grade : ''}</span>
+        <span>${ls.time} • ${ls.duration} sa</span>
       `;
       block.onclick = () => openLessonModal(ls.id);
       lane.appendChild(block);
@@ -1313,17 +1404,17 @@ function resetFinanceMonth() {
 
 function renderFinance() {
   const yearSel = document.getElementById('financeYearSelect');
-  if (!yearSel.options.length) {
-    const curY = new Date().getFullYear();
-    [curY - 1, curY, curY + 1].forEach(y => {
-      const opt = document.createElement('option');
-      opt.value = y; opt.textContent = y;
-      if (y === financeYear) opt.selected = true;
-      yearSel.appendChild(opt);
-    });
-  } else {
-    financeYear = parseInt(yearSel.value);
+  const currentCalendarYear = new Date().getFullYear();
+  const yearMin = Math.min(currentCalendarYear - 10, financeYear - 1);
+  const yearMax = Math.max(currentCalendarYear + 10, financeYear + 1);
+  yearSel.innerHTML = '';
+  for (let y = yearMin; y <= yearMax; y++) {
+    const opt = document.createElement('option');
+    opt.value = String(y);
+    opt.textContent = String(y);
+    yearSel.appendChild(opt);
   }
+  yearSel.value = String(financeYear);
 
   let yPaid = 0, yPending = 0;
   state.lessons.forEach(l => {
@@ -1479,7 +1570,7 @@ function renderPdfPreview() {
 
   const lessons = state.lessons
     .filter(l => l.studentId === st.id && l.date.startsWith(monthVal))
-    .sort((a,b) => a.date.localeCompare(b.date));
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   let totalHours = 0, paidAmt = 0, pendingAmt = 0;
   const rowsHtml = lessons.map((l, idx) => {
@@ -1549,7 +1640,11 @@ function closeModal(id) {
   if (id === 'studentMonthLessonsModal') activeFinanceStudentId = null;
   document.getElementById(id).classList.remove('open');
 }
-function openSettingsModal() { document.getElementById('settingsModal').classList.add('open'); }
+function openSettingsModal() {
+  const emailField = document.getElementById('ownerEmailInput');
+  if (emailField) emailField.value = safeGet(OWNER_EMAIL_KEY) || '';
+  document.getElementById('settingsModal').classList.add('open');
+}
 
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1603,8 +1698,8 @@ function getMonday(d) {
   return new Date(date.setDate(diff));
 }
 function parseDate(iso) {
-  const [y,m,d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
+  const [y,m,d] = String(iso || '').split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
 }
 function formatDateISO(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
