@@ -888,6 +888,7 @@ async function initializeSupabase() {
     if (error) throw error;
     if (data.session) {
       authenticatedUser = data.session.user;
+      restoreOwnerEmailFromUser(authenticatedUser);
       hideLoginScreen();
     }
     return true;
@@ -937,6 +938,7 @@ async function checkLogin() {
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) throw error;
     authenticatedUser = data.user;
+    restoreOwnerEmailFromUser(authenticatedUser);
     setLoginError('');
     hideLoginScreen();
   } catch (err) {
@@ -951,7 +953,21 @@ function openForgotPasswordModal() {
   if (field) field.value = '';
   document.getElementById('forgotPasswordModal').classList.add('open');
 }
-function saveOwnerEmail() {
+function restoreOwnerEmailFromUser(user) {
+  const cloudEmail = user?.user_metadata?.program_owner_email;
+  if (typeof cloudEmail === 'string' && cloudEmail.trim()) {
+    safeSet(OWNER_EMAIL_KEY, cloudEmail.trim());
+    const field = document.getElementById('ownerEmailInput');
+    if (field) field.value = cloudEmail.trim();
+  }
+}
+function getSavedOwnerEmail() {
+  const cloudEmail = authenticatedUser?.user_metadata?.program_owner_email;
+  return (typeof cloudEmail === 'string' && cloudEmail.trim())
+    ? cloudEmail.trim()
+    : (safeGet(OWNER_EMAIL_KEY) || '').trim();
+}
+async function saveOwnerEmail() {
   const field = document.getElementById('ownerEmailInput');
   const email = (field ? field.value : '').trim();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -959,7 +975,21 @@ function saveOwnerEmail() {
     return;
   }
   safeSet(OWNER_EMAIL_KEY, email);
-  alert('Program sahibi e-posta adresi kaydedildi.');
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient.auth.updateUser({
+        data: { program_owner_email: email }
+      });
+      if (error) throw error;
+      if (data?.user) authenticatedUser = data.user;
+      alert('Program sahibi e-posta adresi bulut hesabınıza kaydedildi.');
+      return;
+    } catch (err) {
+      alert('E-posta bu cihazda kaydedildi ancak bulut hesabına kaydedilemedi: ' + (err.message || 'Bilinmeyen hata'));
+      return;
+    }
+  }
+  alert('E-posta bu cihazda kaydedildi. Bulut hesabına kaydetmek için önce giriş yapın.');
 }
 async function requestPasswordRecovery() {
   if (!supabaseClient) {
@@ -967,7 +997,7 @@ async function requestPasswordRecovery() {
     if (!ok || !supabaseClient) { alert('Önce Supabase bağlantı bilgilerini kaydedin.'); return; }
   }
   const entered = (document.getElementById('recoveryEmailInput')?.value || '').trim().toLowerCase();
-  const saved = (safeGet(OWNER_EMAIL_KEY) || '').trim().toLowerCase();
+  const saved = getSavedOwnerEmail().trim().toLowerCase();
   if (!entered || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entered)) { alert('Geçerli bir e-posta adresi girin.'); return; }
   if (saved && entered !== saved) { alert('Girilen e-posta, program sahibi e-posta adresiyle eşleşmiyor.'); return; }
   try {
@@ -1842,7 +1872,7 @@ function closeModal(id) {
 }
 function openSettingsModal() {
   const emailField = document.getElementById('ownerEmailInput');
-  if (emailField) emailField.value = safeGet(OWNER_EMAIL_KEY) || '';
+  if (emailField) emailField.value = getSavedOwnerEmail();
   document.getElementById('settingsModal').classList.add('open');
 }
 
