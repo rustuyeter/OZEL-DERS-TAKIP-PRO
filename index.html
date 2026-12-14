@@ -327,15 +327,27 @@
     <div class="login-logo">🎓</div>
     <h1 class="login-title">Özel Ders Takip Pro</h1>
     <div class="login-card" id="loginForm">
-      <h3>Giriş Yap</h3>
-      <div class="login-input-wrap">
-        <span>🔑</span>
-        <input type="password" id="loginPasswordInput" inputmode="numeric" autocomplete="current-password" placeholder="Şifre">
+      <h3>Bulut Hesabınızla Giriş Yapın</h3>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label style="display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#fff;">E-POSTA</label>
+        <input type="email" id="loginEmailInput" autocomplete="username" placeholder="E-posta adresiniz" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;">
       </div>
+      <div style="text-align:left;margin-bottom:14px;">
+        <label style="display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#fff;">ŞİFRE</label>
+        <input type="password" id="loginPasswordInput" autocomplete="current-password" placeholder="Supabase hesabı şifreniz" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;">
+      </div>
+      <details style="text-align:left;margin:0 0 14px;color:#fff;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;">İlk kurulum: Supabase bağlantı bilgileri</summary>
+        <label style="display:block;font-size:11px;margin:10px 0 5px;">API URL</label>
+        <input type="url" id="supabaseUrlInput" placeholder="https://....supabase.co" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;">
+        <label style="display:block;font-size:11px;margin:10px 0 5px;">Yayınlanabilir Anahtar</label>
+        <input type="password" id="supabaseKeyInput" placeholder="sb_publishable_... veya anon anahtarı" autocomplete="off" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;">
+        <button type="button" onclick="saveSupabaseConfig()" style="width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#fff;color:#4c1d95;font-weight:800;cursor:pointer;">Bağlantı Bilgilerini Kaydet</button>
+      </details>
       <button type="button" id="loginSubmitBtn" class="login-btn">Giriş Yap</button>
       <div class="login-error" id="loginError"></div>
       <button type="button" onclick="openForgotPasswordModal()" style="display:block;margin:12px auto 0;padding:6px 10px;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:13px;font-weight:700;cursor:pointer;">Şifremi Unuttum</button>
-      <div class="login-hint">Varsayılan Şifre: <strong>1234</strong> (Ayarlardan değiştirebilirsiniz)</div>
+      <div class="login-hint">Giriş için Supabase'de oluşturduğunuz e-posta ve şifreyi kullanın.</div>
     </div>
   </div>
 </div>
@@ -713,6 +725,11 @@
     </div>
     <button type="button" class="btn-primary" onclick="saveOwnerEmail()">E-posta Adresini Kaydet</button>
     <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+    <h4 style="margin:0 0 8px;font-size:14px;">Bulut Veri Eşitleme</h4>
+    <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 10px;">Önce giriş yapın. Buluta gönderme mevcut cihazdaki kayıtları hesabınıza ekler/günceller. Buluttan alma ise bu cihazdaki kayıtların yerine bulut kayıtlarını koyar.</p>
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="syncLocalToCloud()">☁️ Bu Cihazdaki Verileri Buluta Gönder</button>
+    <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="syncCloudToLocal()">⬇️ Buluttaki Verileri Bu Cihaza Al</button>
+    <div id="cloudSyncStatus" style="font-size:11px;color:var(--muted);margin:0 0 10px;"></div>
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f9fafb;font-weight:700;cursor:pointer;margin-bottom:8px;" onclick="exportBackup()">💾 Verileri Yedekle (JSON İndir)</button>
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="triggerRestoreBackup()">📂 Yedeği Geri Al (JSON Seç)</button>
     <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)">
@@ -733,7 +750,7 @@
       <input type="email" class="form-control" id="recoveryEmailInput" placeholder="E-posta adresiniz" autocomplete="email">
     </div>
     <button type="button" class="btn-primary" onclick="requestPasswordRecovery()">Devam Et</button>
-    <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0;">Not: Bu yerel sürümde e-posta gönderimi henüz etkin değildir. Gerçek sıfırlama bağlantısı için güvenli sunucu bağlantısı kurulmalıdır.</p>
+    <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0;">Supabase hesabınıza şifre sıfırlama bağlantısı gönderilir. Bağlantının çalışması için Supabase URL Configuration bölümünde uygulama adresiniz izinli olmalıdır.</p>
   </div>
 </div>
 
@@ -753,10 +770,15 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const STORAGE_KEY = 'ozel_ders_takip_pro_v1';
 const PASS_KEY = 'ozel_ders_takip_pro_pass';
 const OWNER_EMAIL_KEY = 'ozel_ders_takip_pro_owner_email';
+const SUPABASE_URL_KEY = 'ozel_ders_takip_pro_supabase_url';
+const SUPABASE_PUBLIC_KEY = 'ozel_ders_takip_pro_supabase_public_key';
+let supabaseClient = null;
+let authenticatedUser = null;
 
 const memoryStore = {};
 function safeGet(key) {
@@ -798,7 +820,7 @@ let dpTargetInput = null;
 let dpViewDate = new Date();
 let dpSelectedStr = '';
 
-function init() {
+async function init() {
   try {
     const saved = safeGet(STORAGE_KEY);
     if (saved) {
@@ -807,32 +829,83 @@ function init() {
       seedDemoData();
     }
   } catch (e) {
-    seedDemoData();
+    state = { students: [], lessons: [] };
+    saveState();
   }
   const now = new Date();
   document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
   document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   bindLoginEvents();
+  const urlField = document.getElementById('supabaseUrlInput');
+  const keyField = document.getElementById('supabaseKeyInput');
+  if (urlField) urlField.value = safeGet(SUPABASE_URL_KEY) || '';
+  if (keyField) keyField.value = safeGet(SUPABASE_PUBLIC_KEY) || '';
   refreshAll();
+  await initializeSupabase();
 }
 
 function bindLoginEvents() {
   const btn = document.getElementById('loginSubmitBtn');
+  const email = document.getElementById('loginEmailInput');
   const inp = document.getElementById('loginPasswordInput');
-  if (btn) {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      checkLogin();
+  if (btn) btn.addEventListener('click', function(e) { e.preventDefault(); checkLogin(); });
+  [email, inp].forEach(el => {
+    if (el) el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); checkLogin(); }
     });
+  });
+}
+
+function saveSupabaseConfig() {
+  const url = (document.getElementById('supabaseUrlInput')?.value || '').trim().replace(/\/$/, '');
+  const key = (document.getElementById('supabaseKeyInput')?.value || '').trim();
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
+    alert('Lütfen Supabase API URL adresini https://....supabase.co biçiminde girin.');
+    return;
   }
-  if (inp) {
-    inp.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        checkLogin();
-      }
+  if (!key || key.length < 20) {
+    alert('Lütfen yayınlanabilir (publishable/anon public) anahtarı girin. Gizli/service_role anahtarını kullanmayın.');
+    return;
+  }
+  safeSet(SUPABASE_URL_KEY, url);
+  safeSet(SUPABASE_PUBLIC_KEY, key);
+  initializeSupabase().then(() => alert(supabaseClient ? 'Supabase bağlantı ayarları kaydedildi.' : 'Ayarlar kaydedildi ancak Supabase istemcisi başlatılamadı. İnternet bağlantısını ve anahtarı kontrol edin.'));
+}
+
+async function initializeSupabase() {
+  const url = safeGet(SUPABASE_URL_KEY);
+  const key = safeGet(SUPABASE_PUBLIC_KEY);
+  if (!url || !key) return false;
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    setLoginError('Supabase kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+    return false;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data.session) {
+      authenticatedUser = data.session.user;
+      hideLoginScreen();
+    }
+    return true;
+  } catch (err) {
+    supabaseClient = null;
+    setLoginError('Supabase bağlantısı kurulamadı: ' + (err.message || 'Bilinmeyen hata'));
+    return false;
   }
+}
+
+function setLoginError(message) {
+  const el = document.getElementById('loginError');
+  if (el) el.textContent = message || '';
+}
+function hideLoginScreen() {
+  const screenEl = document.getElementById('loginScreen');
+  if (screenEl) { screenEl.classList.add('hidden-login'); screenEl.style.display = 'none'; }
+  refreshAll();
 }
 
 function seedDemoData() {
@@ -846,24 +919,33 @@ function saveState() {
 }
 
 /* 1. GİRİŞ KONTROLÜ */
-function checkLogin() {
-  const savedPass = safeGet(PASS_KEY) || '1234';
-  const inputEl = document.getElementById('loginPasswordInput');
-  const errEl = document.getElementById('loginError');
-  const screenEl = document.getElementById('loginScreen');
-  const entered = (inputEl ? inputEl.value : '').trim();
-
-  if (entered === savedPass) {
-    if (errEl) errEl.textContent = '';
-    if (screenEl) {
-      screenEl.classList.add('hidden-login');
-      screenEl.style.display = 'none';
+async function checkLogin() {
+  setLoginError('');
+  if (!supabaseClient) {
+    const ok = await initializeSupabase();
+    if (!ok || !supabaseClient) {
+      setLoginError('Önce Supabase bağlantı bilgilerini açıp kaydedin.');
+      return;
     }
-    refreshAll();
-  } else if (errEl) {
-    errEl.textContent = 'Hatalı şifre! Varsayılan şifre: 1234';
+  }
+  const email = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+  const password = document.getElementById('loginPasswordInput')?.value || '';
+  if (!email || !password) { setLoginError('E-posta ve şifre alanlarını doldurun.'); return; }
+  const btn = document.getElementById('loginSubmitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Giriş yapılıyor...'; }
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    authenticatedUser = data.user;
+    setLoginError('');
+    hideLoginScreen();
+  } catch (err) {
+    setLoginError('Giriş yapılamadı: ' + (err.message || 'E-posta veya şifre hatalı.'));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Giriş Yap'; }
   }
 }
+
 function openForgotPasswordModal() {
   const field = document.getElementById('recoveryEmailInput');
   if (field) field.value = '';
@@ -879,40 +961,158 @@ function saveOwnerEmail() {
   safeSet(OWNER_EMAIL_KEY, email);
   alert('Program sahibi e-posta adresi kaydedildi.');
 }
-function requestPasswordRecovery() {
+async function requestPasswordRecovery() {
+  if (!supabaseClient) {
+    const ok = await initializeSupabase();
+    if (!ok || !supabaseClient) { alert('Önce Supabase bağlantı bilgilerini kaydedin.'); return; }
+  }
   const entered = (document.getElementById('recoveryEmailInput')?.value || '').trim().toLowerCase();
   const saved = (safeGet(OWNER_EMAIL_KEY) || '').trim().toLowerCase();
-  if (!saved) {
-    alert('Önce uygulama ayarlarından Program Sahibi E-posta adresini kaydedin.');
-    return;
+  if (!entered || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entered)) { alert('Geçerli bir e-posta adresi girin.'); return; }
+  if (saved && entered !== saved) { alert('Girilen e-posta, program sahibi e-posta adresiyle eşleşmiyor.'); return; }
+  try {
+    const redirectTo = window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.origin + window.location.pathname : undefined;
+    const options = redirectTo ? { redirectTo } : undefined;
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(entered, options);
+    if (error) throw error;
+    alert('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Gelen kutusunu ve spam klasörünü kontrol edin.');
+    closeModal('forgotPasswordModal');
+  } catch (err) {
+    alert('Şifre sıfırlama e-postası gönderilemedi: ' + (err.message || 'Bilinmeyen hata'));
   }
-  if (!entered || entered !== saved) {
-    alert('Girilen e-posta adresi kayıtlı program sahibi e-posta adresiyle eşleşmiyor.');
-    return;
-  }
-  alert('E-posta adresi doğrulandı. Ancak bu yerel sürüm henüz e-posta gönderemez. Güvenli sunucu bağlantısı kurulduğunda şifre sıfırlama bağlantısı gönderilebilecek.');
-  closeModal('forgotPasswordModal');
 }
-function logoutApp() {
+
+async function logoutApp() {
   closeModal('settingsModal');
+  if (supabaseClient) {
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+  }
+  authenticatedUser = null;
   const inputEl = document.getElementById('loginPasswordInput');
   const screenEl = document.getElementById('loginScreen');
   if (inputEl) inputEl.value = '';
-  if (screenEl) {
-    screenEl.classList.remove('hidden-login');
-    screenEl.style.display = 'flex';
-  }
+  if (screenEl) { screenEl.classList.remove('hidden-login'); screenEl.style.display = 'flex'; }
 }
-function changePassword() {
+async function changePassword() {
   const val = document.getElementById('newPasswordInput').value.trim();
-  if (!val) return alert('Lütfen yeni bir şifre girin.');
-  safeSet(PASS_KEY, val);
-  document.getElementById('newPasswordInput').value = '';
-  closeModal('settingsModal');
-  alert('Giriş şifresi güncellendi!');
+  if (val.length < 8) return alert('Şifre en az 8 karakter olmalıdır.');
+  if (!supabaseClient || !authenticatedUser) return alert('Şifreyi değiştirmek için önce Supabase hesabınızla giriş yapın.');
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password: val });
+    if (error) throw error;
+    document.getElementById('newPasswordInput').value = '';
+    closeModal('settingsModal');
+    alert('Supabase hesabınızın şifresi güncellendi.');
+  } catch (err) { alert('Şifre güncellenemedi: ' + (err.message || 'Bilinmeyen hata')); }
 }
 
-/* TAB GEÇİŞLERİ */
+async function getAuthenticatedUser() {
+  if (!supabaseClient) await initializeSupabase();
+  if (!supabaseClient) throw new Error('Supabase bağlantısı ayarlanmamış.');
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error || !data.user) throw new Error('Oturum bulunamadı. Lütfen yeniden giriş yapın.');
+  authenticatedUser = data.user;
+  return data.user;
+}
+
+async function syncLocalToCloud() {
+  const status = document.getElementById('cloudSyncStatus');
+  const say = (m) => { if (status) status.textContent = m; };
+  try {
+    const user = await getAuthenticatedUser();
+    if (!confirm(`Bu cihazdaki ${state.students.length} öğrenci ve ${state.lessons.length} ders, ${user.email} hesabının bulut verilerine eklenecek/güncellenecek. Devam edilsin mi?`)) return;
+    say('Buluta gönderiliyor...');
+
+    // Supabase tabloları: students ve lessons.
+    // Öğrenci sınıfı ve haftalık programı ayrı sütunlarda saklanır.
+    const students = state.students.map(st => ({
+      owner_id: user.id,
+      id: String(st.id),
+      name: st.name || '',
+      phone: st.phone || '',
+      grade: st.grade || '',
+      type: st.type || 'Yüz Yüze',
+      fee: Number(st.fee) || 0,
+      schedules: Array.isArray(st.schedules) ? st.schedules : []
+    }));
+
+    const lessons = state.lessons.map(ls => ({
+      owner_id: user.id,
+      id: String(ls.id),
+      student_id: String(ls.studentId),
+      date: ls.date,
+      time: ls.time,
+      duration: Number(ls.duration) || 1,
+      status: ['planned','unpaid','paid'].includes(ls.status) ? ls.status : 'planned',
+      note: ls.note || ''
+    }));
+
+    if (students.length) {
+      const { error } = await supabaseClient.from('students').upsert(students, { onConflict: 'owner_id,id' });
+      if (error) throw error;
+    }
+    if (lessons.length) {
+      const { error } = await supabaseClient.from('lessons').upsert(lessons, { onConflict: 'owner_id,id' });
+      if (error) throw error;
+    }
+    say(`Gönderim tamamlandı: ${students.length} öğrenci, ${lessons.length} ders.`);
+    alert('Buluta gönderim tamamlandı. Not: Bu işlem buluttaki eski kayıtları silmez; yalnızca mevcut kayıtları ekler veya günceller.');
+  } catch (err) {
+    say('Hata: ' + (err.message || 'Bilinmeyen hata'));
+    alert('Buluta gönderilemedi: ' + (err.message || 'Bilinmeyen hata'));
+  }
+}
+
+async function syncCloudToLocal() {
+  const status = document.getElementById('cloudSyncStatus');
+  const say = (m) => { if (status) status.textContent = m; };
+  try {
+    const user = await getAuthenticatedUser();
+    if (!confirm('Buluttaki öğrenci ve ders kayıtları bu cihazdaki kayıtların yerine yüklenecek. Önce mevcut cihaz verilerinin JSON yedeğini almış olmalısınız. Devam edilsin mi?')) return;
+    say('Bulut verileri alınıyor...');
+
+    const [studentRes, lessonRes] = await Promise.all([
+      supabaseClient.from('students')
+        .select('id,name,phone,grade,type,fee,schedules')
+        .eq('owner_id', user.id),
+      supabaseClient.from('lessons')
+        .select('id,student_id,date,time,duration,status,note')
+        .eq('owner_id', user.id)
+    ]);
+    if (studentRes.error) throw studentRes.error;
+    if (lessonRes.error) throw lessonRes.error;
+
+    const students = (studentRes.data || []).map(st => ({
+      id: String(st.id),
+      name: st.name || '',
+      phone: st.phone || '',
+      grade: st.grade || '',
+      type: st.type || 'Yüz Yüze',
+      fee: Number(st.fee) || 0,
+      schedules: Array.isArray(st.schedules) ? st.schedules : []
+    }));
+
+    const lessons = (lessonRes.data || []).map(ls => ({
+      id: String(ls.id),
+      studentId: String(ls.student_id),
+      date: ls.date,
+      time: ls.time,
+      duration: Number(ls.duration) || 1,
+      status: ['planned','unpaid','paid'].includes(ls.status) ? ls.status : 'planned',
+      note: ls.note || ''
+    }));
+
+    state = { students, lessons };
+    saveState();
+    refreshAll();
+    say(`İndirme tamamlandı: ${students.length} öğrenci, ${lessons.length} ders.`);
+    alert('Bulut verileri bu cihaza aktarıldı.');
+  } catch (err) {
+    say('Hata: ' + (err.message || 'Bilinmeyen hata'));
+    alert('Buluttan veri alınamadı: ' + (err.message || 'Bilinmeyen hata'));
+  }
+}
+
 function switchTab(tab, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
