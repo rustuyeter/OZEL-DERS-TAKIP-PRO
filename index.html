@@ -195,18 +195,18 @@
   .cal-day-col .d-num { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; }
   .cal-day-col.is-today { color: var(--primary); }
   .cal-day-col.is-today .d-num { color: var(--primary); }
-  .cal-scroll { max-height: 540px; overflow-y: auto; position: relative; }
+  .cal-scroll { max-height: 540px; overflow-y: auto; position: relative; background: #fff; }
   .cal-grid {
     display: grid; grid-template-columns: 46px repeat(7, 1fr);
     position: relative; height: 690px;
   }
-  .time-axis { border-right: 1px solid var(--border); position: relative; background: #fafafa; }
+  .time-axis { border-right: 1px solid var(--border); position: relative; background: #fff; }
   .time-tick {
     position: absolute; width: 100%; text-align: center; font-size: 10px;
     font-weight: 600; color: var(--muted); transform: translateY(-7px);
   }
   .day-lane {
-    border-right: 1px solid #f1f5f9; position: relative;
+    border-right: 1px solid #f1f5f9; position: relative; background-color: #fff;
     background-image: linear-gradient(to bottom, #f1f5f9 1px, transparent 1px),
                       linear-gradient(to bottom, #f8fafc 1px, transparent 1px);
     background-size: 100% 60px, 100% 30px;
@@ -1576,20 +1576,20 @@ function renderCalendar() {
   const grid = document.getElementById('calGrid');
   grid.innerHTML = '';
   const compactCalendar = window.matchMedia('(max-width: 600px)').matches;
-  // iPhone görünümünü biraz uzatır; saat aralığı yine 10:30-22:00 kalır.
+  // Takvim 10:00-22:00 aralığını gösterir; iPhone'da da aynı saat aralığı korunur.
   const calendarScale = compactCalendar ? 0.70 : 1;
-  grid.style.height = (690 * calendarScale) + 'px';
+  grid.style.height = (720 * calendarScale) + 'px';
 
   const axis = document.createElement('div');
   axis.className = 'time-axis';
-  // Takvim görünümü 10:30'da başlar ve 22:00'de biter.
+  // İlk saat etiketi üstten kırpılmasın diye 7 px aşağı alınır.
   const firstTick = document.createElement('div');
   firstTick.className = 'time-tick';
-  firstTick.style.top = '0px';
-  firstTick.textContent = '10:30';
+  firstTick.style.top = '7px';
+  firstTick.textContent = '10:00';
   axis.appendChild(firstTick);
   for (let h = 11; h <= 22; h++) {
-    const topPx = (h * 60) - (10 * 60 + 30);
+    const topPx = (h * 60) - (10 * 60);
     const tick = document.createElement('div');
     tick.className = 'time-tick';
     tick.style.top = (topPx * calendarScale) + 'px';
@@ -1606,12 +1606,12 @@ function renderCalendar() {
     const dayLessons = state.lessons.filter(l => l.date === iso);
     dayLessons.forEach(ls => {
       const [hh, mm] = ls.time.split(':').map(Number);
-      const startMinutesFrom1030 = (hh * 60 + mm) - (10 * 60 + 30);
-      // Görünür saat aralığı 10:30-22:00; aralık dışındaki dersler takvim alanına alınmaz.
-      if (startMinutesFrom1030 < 0 || startMinutesFrom1030 >= 690) return;
+      const startMinutesFrom1000 = (hh * 60 + mm) - (10 * 60);
+      // Görünür saat aralığı 10:00-22:00; aralık dışındaki dersler takvim alanına alınmaz.
+      if (startMinutesFrom1000 < 0 || startMinutesFrom1000 >= 720) return;
 
-      const topPx = startMinutesFrom1030 * calendarScale;
-      const visibleMinutes = (690 - startMinutesFrom1030) * calendarScale;
+      const topPx = startMinutesFrom1000 * calendarScale;
+      const visibleMinutes = (720 - startMinutesFrom1000) * calendarScale;
       const heightPx = Math.max(compactCalendar ? 13 : 18, Math.min((ls.duration * 60 - 2) * calendarScale, visibleMinutes - 2));
       const st = state.students.find(s => s.id === ls.studentId);
 
