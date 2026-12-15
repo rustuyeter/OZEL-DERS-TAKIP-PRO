@@ -117,6 +117,26 @@
     background: #eef2ff; color: var(--primary); font-weight: 700; font-size: 12px;
     padding: 6px 11px; border-radius: 10px;
   }
+  .home-lesson-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; }
+  .home-lesson-item { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; }
+  .home-lesson-item .badge-time { flex-shrink:0; padding:4px 7px; font-size:10px; }
+  .lesson-banner.multi { display:block; align-items:initial; }
+  @media (max-width: 600px) {
+    .page { padding:10px; }
+    #page-calendar { padding:8px 6px; }
+    #page-calendar .week-nav { padding:7px; margin-bottom:7px; }
+    #page-calendar .week-arrow { width:32px; height:32px; }
+    #page-calendar .cal-days-header { padding:5px 0; grid-template-columns:36px repeat(7,minmax(0,1fr)); }
+    #page-calendar .cal-grid { grid-template-columns:36px repeat(7,minmax(0,1fr)); }
+    #page-calendar .cal-scroll { max-height:none; overflow:hidden; }
+    #page-calendar .cal-day-col { font-size:9px; }
+    #page-calendar .cal-day-col .d-num { font-size:11px; }
+    #page-calendar .day-lane { background-size:100% 38.4px,100% 19.2px; }
+    #page-calendar .lesson-block { left:1px; right:1px; padding:2px 1px; border-left-width:2px; border-radius:5px; }
+    #page-calendar .lesson-block strong { font-size:8px; }
+    #page-calendar .lesson-block span { font-size:7px; }
+    #page-calendar .time-tick { font-size:8px; }
+  }
 
   /* STUDENTS */
   .students-hero { display: flex; align-items: center; justify-content: space-between; }
@@ -313,9 +333,13 @@
   .dp-cell.selected { background: var(--primary); color: #fff; font-weight: 800; }
 
   @media print {
-    body * { visibility: hidden; }
-    #printableArea, #printableArea * { visibility: visible; }
-    #printableArea { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+    @page { size: A4; margin: 12mm; }
+    html, body { background:#fff !important; margin:0 !important; padding:0 !important; }
+    body * { visibility: hidden !important; }
+    #printableArea, #printableArea * { visibility: visible !important; }
+    #printableArea { position:absolute !important; left:0 !important; top:0 !important; width:100% !important; border:none !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+    .pdf-table { page-break-inside:auto; }
+    .pdf-table tr { page-break-inside:avoid; page-break-after:auto; }
   }
 </style>
 </head>
@@ -400,20 +424,14 @@
       </div>
     </div>
 
-    <div class="lesson-banner">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:var(--muted);">GEÇEN DERS</div>
-        <div style="font-size:16px;font-weight:800;margin-top:2px;" id="lastLessonName">-</div>
-      </div>
-      <div class="badge-time" style="background:#f3f4f6;color:#374151;" id="lastLessonTime">-</div>
+    <div class="lesson-banner multi">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);">GEÇEN DERS (BUGÜN)</div>
+      <div class="home-lesson-list" id="lastLessonList"></div>
     </div>
 
-    <div class="lesson-banner next">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:var(--primary);">SIRADAKİ DERS ●</div>
-        <div style="font-size:16px;font-weight:800;margin-top:2px;" id="nextLessonName">-</div>
-      </div>
-      <div class="badge-time" id="nextLessonTime">-</div>
+    <div class="lesson-banner next multi">
+      <div style="font-size:11px;font-weight:700;color:var(--primary);">SIRADAKİ DERSLER ●</div>
+      <div class="home-lesson-list" id="nextLessonList"></div>
     </div>
   </main>
 
@@ -462,7 +480,10 @@
     <div class="card">
       <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;">Finans Yönetimi</h2>
       <div class="form-label">YILLIK DURUM</div>
-      <select class="form-control" id="financeYearSelect" onchange="financeYear=parseInt(this.value,10);renderFinance()"></select>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select class="form-control" id="financeYearSelect" onchange="financeYear=parseInt(this.value,10);renderFinance()" style="flex:1;"></select>
+        <button type="button" class="today-pill" style="margin:0;white-space:nowrap;padding:9px 10px;" onclick="resetFinanceYear()">BU YILA DÖN</button>
+      </div>
     </div>
 
     <!-- YILLIK GELİR DAİRESİ -->
@@ -547,8 +568,8 @@
 
       <div style="margin-top:14px;">
         <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF Kaydet / Yazdır</button>
-        <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 WhatsApp'ta Özet Paylaş</button>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">PDF dosyasını indirdikten sonra WhatsApp'ta belge olarak veliye ekleyebilirsiniz.</div>
+        <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 WhatsApp'ta PDF Paylaş</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">Seçili öğrencinin aylık raporu PDF olarak hazırlanır; iPhone'da paylaşım menüsünden WhatsApp'ı seçebilirsiniz.</div>
       </div>
     </div>
   </main>
@@ -617,8 +638,19 @@
         <input type="text" class="form-control" id="stName" placeholder="Örn: Ahmet Yılmaz">
       </div>
       <div>
-        <label class="form-label">İLETİŞİM (VELİ TEL)</label>
-        <input type="tel" class="form-control" id="stPhone" placeholder="0555...">
+        <label class="form-label">İLETİŞİM (ÖĞRENCİ)</label>
+        <input type="tel" class="form-control" id="stStudentPhone" placeholder="Öğrenci telefonu">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label class="form-label">VELİ ADI</label>
+        <input type="text" class="form-control" id="stGuardianName" placeholder="Veli adı soyadı">
+      </div>
+      <div>
+        <label class="form-label">İLETİŞİM (VELİ)</label>
+        <input type="tel" class="form-control" id="stPhone" placeholder="Veli telefonu">
       </div>
     </div>
 
@@ -771,6 +803,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 const STORAGE_KEY = 'ozel_ders_takip_pro_v1';
 const PASS_KEY = 'ozel_ders_takip_pro_pass';
@@ -1060,6 +1093,8 @@ async function syncLocalToCloud() {
       id: String(st.id),
       name: st.name || '',
       phone: st.phone || '',
+      student_phone: st.studentPhone || '',
+      guardian_name: st.guardianName || '',
       grade: st.grade || '',
       type: st.type || 'Yüz Yüze',
       fee: Number(st.fee) || 0,
@@ -1103,7 +1138,7 @@ async function syncCloudToLocal() {
 
     const [studentRes, lessonRes] = await Promise.all([
       supabaseClient.from('students')
-        .select('id,name,phone,grade,type,fee,schedules')
+        .select('id,name,phone,student_phone,guardian_name,grade,type,fee,schedules')
         .eq('owner_id', user.id),
       supabaseClient.from('lessons')
         .select('id,student_id,date,time,duration,status,note')
@@ -1116,6 +1151,8 @@ async function syncCloudToLocal() {
       id: String(st.id),
       name: st.name || '',
       phone: st.phone || '',
+      studentPhone: st.student_phone || '',
+      guardianName: st.guardian_name || '',
       grade: st.grade || '',
       type: st.type || 'Yüz Yüze',
       fee: Number(st.fee) || 0,
@@ -1201,33 +1238,43 @@ function renderHome() {
       return sum + (student ? Number(student.fee || 0) * Number(lesson.duration || 0) : 0);
     }, 0);
     document.getElementById(item.labelId).textContent = item.labelId === 'statPotentialCurrentLabel'
-      ? `${MONTHS_TR[item.month]} Potansiyel Aylık Kazanç`
+      ? `${MONTHS_TR[item.month]} Aylık Potansiyel Kazanç`
       : `${MONTHS_TR[item.month]} Aylık Potansiyel Kazanç`;
     document.getElementById(item.valueId).textContent = '₺' + total.toLocaleString('tr-TR');
   });
 
   const sorted = [...state.lessons].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const nowStr = formatDateISO(now) + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-  const past = sorted.filter(l => (l.date + l.time) < nowStr).pop();
-  const next = sorted.find(l => (l.date + l.time) >= nowStr);
+  const todayIso = formatDateISO(now);
+  const todayLessons = sorted.filter(l => l.date === todayIso);
+  const nextFutureDate = sorted.filter(l => l.date > todayIso).map(l => l.date).sort()[0];
+  const nextLessons = nextFutureDate ? sorted.filter(l => l.date === nextFutureDate) : [];
 
-  if (past) {
-    const st = state.students.find(s => s.id === past.studentId);
-    document.getElementById('lastLessonName').textContent = st ? st.name : '-';
-    document.getElementById('lastLessonTime').textContent = `${formatDateShort(past.date)}, ${past.time}`;
-  } else {
-    document.getElementById('lastLessonName').textContent = 'Kayıt yok';
-    document.getElementById('lastLessonTime').textContent = '-';
-  }
-
-  if (next) {
-    const st = state.students.find(s => s.id === next.studentId);
-    document.getElementById('nextLessonName').textContent = st ? st.name : '-';
-    document.getElementById('nextLessonTime').textContent = `${formatDateShort(next.date)}, ${next.time}`;
-  } else {
-    document.getElementById('nextLessonName').textContent = 'Planlı ders yok';
-    document.getElementById('nextLessonTime').textContent = '-';
-  }
+  const renderHomeLessonList = (targetId, lessons, emptyText) => {
+    const target = document.getElementById(targetId);
+    target.innerHTML = '';
+    if (!lessons.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'font-size:13px;color:var(--muted);font-weight:600;';
+      empty.textContent = emptyText;
+      target.appendChild(empty);
+      return;
+    }
+    lessons.forEach(lesson => {
+      const student = state.students.find(s => s.id === lesson.studentId);
+      const row = document.createElement('div');
+      row.className = 'home-lesson-item';
+      const name = document.createElement('span');
+      name.textContent = student ? student.name : 'Öğrenci';
+      name.style.cssText = 'min-width:0;overflow-wrap:anywhere;';
+      const time = document.createElement('span');
+      time.className = 'badge-time';
+      time.textContent = `${lesson.time} • ${lesson.duration} sa` + (lesson.date !== todayIso ? ` • ${formatDateShort(lesson.date)}` : '');
+      row.append(name, time);
+      target.appendChild(row);
+    });
+  };
+  renderHomeLessonList('lastLessonList', todayLessons, 'Bugün ders kaydı yok.');
+  renderHomeLessonList('nextLessonList', nextLessons, 'İleri tarihli planlı ders yok.');
 }
 
 /* 3 & 4. ÖĞRENCİLER LİSTESİ, YENİ KAYIT VE DÜZENLEME */
@@ -1268,6 +1315,8 @@ function openStudentModal(studentId) {
     document.getElementById('editStudentId').value = st.id;
     document.getElementById('stName').value = st.name;
     document.getElementById('stPhone').value = st.phone || '';
+    document.getElementById('stStudentPhone').value = st.studentPhone || '';
+    document.getElementById('stGuardianName').value = st.guardianName || '';
     document.getElementById('stGrade').value = st.grade;
     document.getElementById('stType').value = st.type || 'Yüz Yüze';
     document.getElementById('stFee').value = st.fee;
@@ -1278,6 +1327,8 @@ function openStudentModal(studentId) {
     document.getElementById('editStudentId').value = '';
     document.getElementById('stName').value = '';
     document.getElementById('stPhone').value = '';
+    document.getElementById('stStudentPhone').value = '';
+    document.getElementById('stGuardianName').value = '';
     document.getElementById('stGrade').value = '9. Sınıf';
     document.getElementById('stType').value = 'Yüz Yüze';
     document.getElementById('stFee').value = '';
@@ -1370,6 +1421,8 @@ function saveStudent() {
     if (!studentObj) return alert('Düzenlenecek öğrenci bulunamadı.');
     studentObj.name = name;
     studentObj.phone = document.getElementById('stPhone').value.trim();
+    studentObj.studentPhone = document.getElementById('stStudentPhone').value.trim();
+    studentObj.guardianName = document.getElementById('stGuardianName').value.trim();
     studentObj.grade = document.getElementById('stGrade').value;
     studentObj.type = document.getElementById('stType').value;
     studentObj.fee = fee;
@@ -1379,6 +1432,8 @@ function saveStudent() {
       id: 'st_' + Date.now(),
       name,
       phone: document.getElementById('stPhone').value.trim(),
+      studentPhone: document.getElementById('stStudentPhone').value.trim(),
+      guardianName: document.getElementById('stGuardianName').value.trim(),
       grade: document.getElementById('stGrade').value,
       type: document.getElementById('stType').value,
       fee,
@@ -1517,6 +1572,9 @@ function renderCalendar() {
 
   const grid = document.getElementById('calGrid');
   grid.innerHTML = '';
+  const compactCalendar = window.matchMedia('(max-width: 600px)').matches;
+  const calendarScale = compactCalendar ? 0.64 : 1;
+  grid.style.height = (690 * calendarScale) + 'px';
 
   const axis = document.createElement('div');
   axis.className = 'time-axis';
@@ -1530,7 +1588,7 @@ function renderCalendar() {
     const topPx = (h * 60) - (10 * 60 + 30);
     const tick = document.createElement('div');
     tick.className = 'time-tick';
-    tick.style.top = topPx + 'px';
+    tick.style.top = (topPx * calendarScale) + 'px';
     tick.textContent = `${String(h).padStart(2,'0')}:00`;
     axis.appendChild(tick);
   }
@@ -1548,9 +1606,9 @@ function renderCalendar() {
       // Görünür saat aralığı 10:30-22:00; aralık dışındaki dersler takvim alanına alınmaz.
       if (startMinutesFrom1030 < 0 || startMinutesFrom1030 >= 690) return;
 
-      const topPx = startMinutesFrom1030;
-      const visibleMinutes = 690 - startMinutesFrom1030;
-      const heightPx = Math.max(18, Math.min(ls.duration * 60 - 2, visibleMinutes - 2));
+      const topPx = startMinutesFrom1030 * calendarScale;
+      const visibleMinutes = (690 - startMinutesFrom1030) * calendarScale;
+      const heightPx = Math.max(compactCalendar ? 13 : 18, Math.min((ls.duration * 60 - 2) * calendarScale, visibleMinutes - 2));
       const st = state.students.find(s => s.id === ls.studentId);
 
       const block = document.createElement('div');
@@ -1629,6 +1687,10 @@ function resetFinanceMonth() {
   const now = new Date();
   financeYear = now.getFullYear();
   financeMonth = now.getMonth();
+  renderFinance();
+}
+function resetFinanceYear() {
+  financeYear = new Date().getFullYear();
   renderFinance();
 }
 
@@ -1819,13 +1881,13 @@ function renderPdfPreview() {
   }).join('');
 
   box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4f46e5;padding-bottom:8px;">
-      <div>
-        <strong style="font-size:16px;color:#4f46e5;">Özel Ders Takip Pro</strong>
-        <div style="font-size:11px;color:#6b7280;">VELİ BİLGİLENDİRME RAPORU</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #4f46e5;padding-bottom:10px;">
+      <div style="min-width:0;">
+        <strong style="display:block;font-size:25px;line-height:1.12;color:#312e81;font-weight:900;">${st.name.toLocaleUpperCase('tr-TR')}</strong>
+        <div style="font-size:11px;color:#6b7280;margin-top:5px;">${st.grade} • ${monthVal} AYLIK RAPOR</div>
       </div>
-      <div style="text-align:right;font-size:11px;">
-        <strong>${st.name}</strong><br>${st.grade} • Dönem: ${monthVal}
+      <div style="text-align:right;font-size:13px;white-space:nowrap;color:#111827;">
+        <strong>Rüştü YETER</strong>
       </div>
     </div>
     <table class="pdf-table">
@@ -1840,29 +1902,66 @@ function renderPdfPreview() {
   `;
 }
 
-function downloadOrPrintPdf() {
-  window.print();
+async function downloadOrPrintPdf() {
+  const area = document.getElementById('printableArea');
+  if (!area || !area.textContent.trim()) { alert('Önce öğrenci ve dönem seçin.'); return; }
+  // iPhone Safari ve masaüstünde yerel yazdırma/PDF önizlemesini açar.
+  try {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.print();
+  } catch (err) {
+    alert('Yazdırma ekranı açılamadı. Tarayıcınızın paylaş/yazdır menüsünü deneyin.');
+  }
 }
 
-function sharePdfWhatsApp() {
-  const stId = document.getElementById('pdfStudentSelect').value;
+async function createMonthlyReportPdf() {
+  const area = document.getElementById('printableArea');
+  if (!window.html2pdf) throw new Error('PDF oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edip yeniden deneyin.');
+  const st = state.students.find(s => s.id === document.getElementById('pdfStudentSelect').value);
   const monthVal = document.getElementById('pdfMonthSelect').value;
-  const st = state.students.find(s => s.id === stId);
-  if (!st) return;
+  if (!st || !monthVal) throw new Error('Lütfen öğrenci ve rapor ayını seçin.');
+  const safeName = st.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_');
+  const filename = `${safeName}_${monthVal}_Aylik_Rapor.pdf`;
+  const options = {
+    margin: [10, 10, 10, 10],
+    filename,
+    image: { type: 'jpeg', quality: 0.96 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  };
+  const worker = window.html2pdf().set(options).from(area).toPdf();
+  const pdf = await worker.get('pdf');
+  const blob = pdf.output('blob');
+  return { blob, filename, student: st };
+}
 
-  const lessons = state.lessons.filter(l => l.studentId === st.id && l.date.startsWith(monthVal));
-  let paidAmt = 0, pendingAmt = 0;
-  lessons.forEach(l => {
-    const amt = st.fee * l.duration;
-    if (l.status === 'paid') paidAmt += amt;
-    if (l.status === 'unpaid') pendingAmt += amt;
-  });
-
-  const msg = `Sayın Veli, *${st.name}* (${st.grade}) öğrencimizin *${monthVal}* dönemi özel ders bilgilendirme özeti:\n• Toplam Ders: ${lessons.length} ders\n• Ödenen: ₺${paidAmt.toLocaleString('tr-TR')}\n• Bekleyen Bakiye: ₺${pendingAmt.toLocaleString('tr-TR')}\n_Özel Ders Takip Pro_`;
-  const cleanPhone = (st.phone || '').replace(/\D/g, '');
-  const waPhone = cleanPhone.startsWith('0') ? '9' + cleanPhone : cleanPhone;
-  const url = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
+async function sharePdfWhatsApp() {
+  const button = document.querySelector('.btn-whatsapp');
+  const oldText = button ? button.textContent : '';
+  try {
+    if (button) { button.disabled = true; button.textContent = 'PDF hazırlanıyor...'; }
+    const { blob, filename, student } = await createMonthlyReportPdf();
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    const message = `${student.name} için aylık ders raporu.`;
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: `${student.name} aylık raporu`, text: message });
+    } else {
+      const link = document.createElement('a');
+      const objectUrl = URL.createObjectURL(blob);
+      link.href = objectUrl; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+      alert('PDF cihazınıza indirildi. WhatsApp’ı açıp bu PDF dosyasını belge olarak ekleyebilirsiniz.');
+      if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        window.open('https://web.whatsapp.com/', '_blank');
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    alert('PDF paylaşımı yapılamadı: ' + (err.message || 'Bilinmeyen hata'));
+  } finally {
+    if (button) { button.disabled = false; button.textContent = oldText; }
+  }
 }
 
 /* YARDIMCI FONKSİYONLAR & YEDEK YÖNETİMİ */
