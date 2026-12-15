@@ -78,8 +78,11 @@
   }
   .brand-area { display: flex; align-items: center; gap: 10px; }
   .brand-icon {
-    width: 38px; height: 38px; border-radius: 11px; background: var(--primary);
-    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700;
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 25px; line-height: 1; font-weight: 900;
+    box-shadow: 0 3px 8px rgba(79,70,229,0.22);
   }
   .brand-title { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
   .icon-btn {
@@ -131,7 +134,7 @@
     #page-calendar .cal-scroll { max-height:none; overflow:hidden; }
     #page-calendar .cal-day-col { font-size:9px; }
     #page-calendar .cal-day-col .d-num { font-size:11px; }
-    #page-calendar .day-lane { background-size:100% 38.4px,100% 19.2px; }
+    #page-calendar .day-lane { background-size:100% 42px,100% 21px; }
     #page-calendar .lesson-block { left:1px; right:1px; padding:2px 1px; border-left-width:2px; border-radius:5px; }
     #page-calendar .lesson-block strong { font-size:8px; }
     #page-calendar .lesson-block span { font-size:7px; }
@@ -380,7 +383,7 @@
   <!-- ÜST BAR -->
   <header class="top-header">
     <div class="brand-area">
-      <div class="brand-icon">📖</div>
+      <div class="brand-icon" aria-label="Matematik simgesi">∑</div>
       <div class="brand-title">Özel Ders Takip Pro</div>
     </div>
     <button type="button" class="icon-btn" onclick="openSettingsModal()" title="Ayarlar">⚙️</button>
@@ -413,7 +416,7 @@
         <div class="stat-bar" style="background:#ef4444;"></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label" id="statPotentialCurrentLabel">Aralık Potansiyel Aylık Kazanç</div>
+        <div class="stat-label" id="statPotentialCurrentLabel">Aralık Aylık Potansiyel Kazanç</div>
         <div class="stat-val" style="color:#2563eb;" id="statPotentialCurrent">₺0</div>
         <div class="stat-bar" style="background:#2563eb;"></div>
       </div>
@@ -569,7 +572,7 @@
       <div style="margin-top:14px;">
         <button type="button" class="btn-primary" onclick="downloadOrPrintPdf()">📄 PDF Kaydet / Yazdır</button>
         <button type="button" class="btn-whatsapp" onclick="sharePdfWhatsApp()">💬 WhatsApp'ta PDF Paylaş</button>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">Seçili öğrencinin aylık raporu PDF olarak hazırlanır; iPhone'da paylaşım menüsünden WhatsApp'ı seçebilirsiniz.</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">iPhone'da paylaşım ekranından Dosyalara Kaydet veya WhatsApp'ı seçebilirsiniz. Bilgisayarda yazdırma/PDF kaydetme ekranı açılır.</div>
       </div>
     </div>
   </main>
@@ -1573,7 +1576,8 @@ function renderCalendar() {
   const grid = document.getElementById('calGrid');
   grid.innerHTML = '';
   const compactCalendar = window.matchMedia('(max-width: 600px)').matches;
-  const calendarScale = compactCalendar ? 0.64 : 1;
+  // iPhone görünümünü biraz uzatır; saat aralığı yine 10:30-22:00 kalır.
+  const calendarScale = compactCalendar ? 0.70 : 1;
   grid.style.height = (690 * calendarScale) + 'px';
 
   const axis = document.createElement('div');
@@ -1845,8 +1849,10 @@ function toggleLessonPaymentFromFinance(lessonId) {
 function populatePdfStudents() {
   const sel = document.getElementById('pdfStudentSelect');
   const prev = sel.value;
-  sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  sel.innerHTML = '<option value="">Öğrenci Seçin</option>' +
+    state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   if (prev && state.students.some(s => s.id === prev)) sel.value = prev;
+  else sel.value = '';
 }
 
 function renderPdfPreview() {
@@ -1855,8 +1861,12 @@ function renderPdfPreview() {
   const box = document.getElementById('printableArea');
 
   const st = state.students.find(s => s.id === stId);
-  if (!st || !monthVal) {
-    box.innerHTML = '<div style="color:var(--muted);">Öğrenci bulunamadı.</div>';
+  if (!st) {
+    box.innerHTML = '<div style="color:var(--muted);text-align:center;padding:18px;">Rapor hazırlamak için yukarıdan <strong>Öğrenci Seçin</strong>.</div>';
+    return;
+  }
+  if (!monthVal) {
+    box.innerHTML = '<div style="color:var(--muted);text-align:center;padding:18px;">Lütfen rapor ayını seçin.</div>';
     return;
   }
 
@@ -1902,15 +1912,56 @@ function renderPdfPreview() {
   `;
 }
 
+function downloadPdfBlob(blob, filename) {
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+}
+
 async function downloadOrPrintPdf() {
-  const area = document.getElementById('printableArea');
-  if (!area || !area.textContent.trim()) { alert('Önce öğrenci ve dönem seçin.'); return; }
-  // iPhone Safari ve masaüstünde yerel yazdırma/PDF önizlemesini açar.
+  const studentId = document.getElementById('pdfStudentSelect').value;
+  const monthVal = document.getElementById('pdfMonthSelect').value;
+  if (!studentId || !monthVal) {
+    alert('Lütfen önce Öğrenci Seçin ve rapor ayını belirleyin.');
+    return;
+  }
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let generatedPdf = null;
   try {
+    if (isAppleMobile) {
+      generatedPdf = await createMonthlyReportPdf();
+      const { blob, filename, student } = generatedPdf;
+      const file = new File([blob], filename, { type: 'application/pdf' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `${student.name} aylık raporu`,
+          text: `${student.name} için aylık ders raporu.`
+        });
+        return;
+      }
+      downloadPdfBlob(blob, filename);
+      alert('PDF indirildi. Safari İndirilenler bölümünden açıp Paylaş > Dosyalara Kaydet seçeneğini kullanabilirsiniz.');
+      return;
+    }
+    // Bilgisayardaki mevcut yazdırma / PDF olarak kaydetme davranışı korunur.
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.print();
   } catch (err) {
-    alert('Yazdırma ekranı açılamadı. Tarayıcınızın paylaş/yazdır menüsünü deneyin.');
+    if (err && err.name === 'AbortError') return;
+    if (generatedPdf) {
+      downloadPdfBlob(generatedPdf.blob, generatedPdf.filename);
+      alert('Paylaşım ekranı açılamadı; PDF indirildi. Dosyalar/İndirilenler bölümünden kaydedebilirsiniz.');
+      return;
+    }
+    alert('PDF hazırlanamadı: ' + (err.message || 'Bilinmeyen hata'));
   }
 }
 
@@ -1939,26 +1990,39 @@ async function createMonthlyReportPdf() {
 async function sharePdfWhatsApp() {
   const button = document.querySelector('.btn-whatsapp');
   const oldText = button ? button.textContent : '';
+  const studentId = document.getElementById('pdfStudentSelect').value;
+  const monthVal = document.getElementById('pdfMonthSelect').value;
+  if (!studentId || !monthVal) {
+    alert('Lütfen önce Öğrenci Seçin ve rapor ayını belirleyin.');
+    return;
+  }
+  let generatedPdf = null;
   try {
     if (button) { button.disabled = true; button.textContent = 'PDF hazırlanıyor...'; }
-    const { blob, filename, student } = await createMonthlyReportPdf();
+    generatedPdf = await createMonthlyReportPdf();
+    const { blob, filename, student } = generatedPdf;
     const file = new File([blob], filename, { type: 'application/pdf' });
     const message = `${student.name} için aylık ders raporu.`;
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // iPhone paylaşım menüsünden WhatsApp veya Dosyalara Kaydet seçilebilir.
       await navigator.share({ files: [file], title: `${student.name} aylık raporu`, text: message });
     } else {
-      const link = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      link.href = objectUrl; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-      alert('PDF cihazınıza indirildi. WhatsApp’ı açıp bu PDF dosyasını belge olarak ekleyebilirsiniz.');
-      if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      downloadPdfBlob(blob, filename);
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        alert('PDF indirildi. Dosyalar/İndirilenler bölümünden PDF’yi açıp WhatsApp ile paylaşabilirsiniz.');
+      } else {
+        alert('PDF indirildi. WhatsApp Web’i açıp bu PDF dosyasını belge olarak ekleyebilirsiniz.');
         window.open('https://web.whatsapp.com/', '_blank');
       }
     }
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    alert('PDF paylaşımı yapılamadı: ' + (err.message || 'Bilinmeyen hata'));
+    if (generatedPdf) {
+      downloadPdfBlob(generatedPdf.blob, generatedPdf.filename);
+      alert('Paylaşım ekranı açılamadı; PDF indirildi. Dosyayı WhatsApp üzerinden kendiniz ekleyebilirsiniz.');
+    } else {
+      alert('PDF paylaşımı yapılamadı: ' + (err.message || 'Bilinmeyen hata'));
+    }
   } finally {
     if (button) { button.disabled = false; button.textContent = oldText; }
   }
