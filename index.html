@@ -869,6 +869,10 @@ async function init() {
     state = { students: [], lessons: [] };
     saveState();
   }
+  if (!state || !Array.isArray(state.students) || !Array.isArray(state.lessons)) {
+    state = { students: Array.isArray(state?.students) ? state.students : [], lessons: Array.isArray(state?.lessons) ? state.lessons : [] };
+  }
+  cleanupLocalDuplicateLessons();
   const now = new Date();
   document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
   document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -975,6 +979,43 @@ function markRecordDeleted(type, id) {
   const items = getDeletedRecords();
   items.push({ record_type: type, record_id: String(id), deleted_at: new Date().toISOString() });
   saveDeletedRecords(items);
+}
+
+// Aynı öğrencinin aynı tarih ve saatteki tekrar derslerini tek kayda indir.
+// Ödeme durumu korunurken diğer kayıt kimlikleri silme listesine eklenir.
+function lessonStatusPriority(status) {
+  return status === 'paid' ? 3 : status === 'unpaid' ? 2 : status === 'planned' ? 1 : 0;
+}
+function deduplicateLessonRecords(lessons) {
+  const byKey = new Map();
+  const removed = [];
+  (lessons || []).forEach(raw => {
+    if (!raw) return;
+    const key = `${String(raw.studentId)}|${String(raw.date)}|${String(raw.time)}`;
+    const current = byKey.get(key);
+    if (!current) {
+      byKey.set(key, { ...raw });
+      return;
+    }
+    const incomingWins = lessonStatusPriority(raw.status) > lessonStatusPriority(current.status);
+    const keep = incomingWins ? { ...raw } : current;
+    const drop = incomingWins ? current : raw;
+    keep.duration = Math.max(Number(keep.duration) || 1, Number(drop.duration) || 1);
+    if (!keep.note && drop.note) keep.note = drop.note;
+    if (lessonStatusPriority(drop.status) > lessonStatusPriority(keep.status)) keep.status = drop.status;
+    byKey.set(key, keep);
+    if (drop.id != null && String(drop.id) !== String(keep.id)) removed.push(drop);
+  });
+  return { lessons: Array.from(byKey.values()), removed };
+}
+function cleanupLocalDuplicateLessons() {
+  const result = deduplicateLessonRecords(state.lessons);
+  if (result.removed.length) {
+    result.removed.forEach(ls => markRecordDeleted('lesson', ls.id));
+    state.lessons = result.lessons;
+    saveState();
+  }
+  return result.removed.length;
 }
 async function pushDeletionTombstones() {
   try {
@@ -1127,27 +1168,61 @@ async function syncLocalToCloud() {
   const say = (m) => { if (status) status.textContent = m; };
   try {
     const user = await getAuthenticatedUser();
-    if (!confirm(`Bu cihazdaki ${state.students.length} öğrenci ve ${state.lessons.length} ders bulut hesabıyla eşitlenecek. Silinmiş kayıtlar diğer cihazlarda da gizli tutulacak. Devam edilsin mi?`)) return;
-    say('Bulut kayıtları ve silme işaretleri eşitleniyor...');
+    const localDuplicatesRemoved = cleanupLocalDuplicateLessons();
+    if (!confirm(`Bu cihazdaki ${state.students.length} öğrenci ve ${state.lessons.length} ders bulut hesabıyla eşitlenecek. ${localDuplicatesRemoved ? localDuplicatesRemoved + ' tekrar ders ayıklandı. ' : ''}Ayrıca bu cihazda bulunmayan eski bulut kayıtları silinmiş olarak işaretlenecek ve diğer cihazlarda gizlenecek. Devam edilsin mi?`)) return;
+    say('Bulut kayıtları karşılaştırılıyor...');
 
-    // Önce diğer cihazlarda yapılmış silmeleri öğren; eski cihaz bu kayıtları geri eklemesin.
-    const deleted = await loadCloudDeletionTombstones(user);
-    const tombstoneRows = deleted.map(x => ({ owner_id: user.id, ...x }));
+    // Önce buluttaki mevcut silme işaretlerini ve kayıt kimliklerini oku.
+    const [deleted, cloudStudentRes, cloudLessonRes] = await Promise.all([
+      loadCloudDeletionTombstones(user),
+      supabaseClient.from('students').select('id').eq('owner_id', user.id),
+      supabaseClient.from('lessons').select('id,student_id').eq('owner_id', user.id)
+    ]);
+    if (cloudStudentRes.error) throw cloudStudentRes.error;
+    if (cloudLessonRes.error) throw cloudLessonRes.error;
+
+    const deletedKeys = new Set(deleted.map(x => x.record_type + ':' + String(x.record_id)));
+    const localStudentIds = new Set(state.students.map(st => String(st.id)));
+    const localLessonIds = new Set(state.lessons.map(ls => String(ls.id)));
+
+    // Bilgisayarda bulunmayan eski bulut öğrencilerini silinmiş olarak işaretle.
+    (cloudStudentRes.data || []).forEach(st => {
+      const id = String(st.id);
+      if (!localStudentIds.has(id) && !deletedKeys.has('student:' + id)) {
+        markRecordDeleted('student', id);
+        deletedKeys.add('student:' + id);
+      }
+    });
+
+    // Bilgisayarda bulunmayan eski bulut derslerini de silinmiş olarak işaretle.
+    // Böylece kalan öğrencilerin artık kullanılmayan eski dersleri de geri gelmez.
+    (cloudLessonRes.data || []).forEach(ls => {
+      const id = String(ls.id);
+      const parentStudentId = String(ls.student_id);
+      if ((!localLessonIds.has(id) || !localStudentIds.has(parentStudentId)) && !deletedKeys.has('lesson:' + id)) {
+        markRecordDeleted('lesson', id);
+        deletedKeys.add('lesson:' + id);
+      }
+    });
+
+    const mergedDeleted = getDeletedRecords();
+    const tombstoneRows = mergedDeleted.map(x => ({ owner_id: user.id, ...x }));
     if (tombstoneRows.length) {
       const { error } = await supabaseClient.from('deleted_records').upsert(tombstoneRows, { onConflict: 'owner_id,record_type,record_id' });
       if (error) throw error;
     }
-    const deletedKeys = new Set(deleted.map(x => x.record_type + ':' + String(x.record_id)));
-    const deletedStudentIds = new Set(deleted.filter(x => x.record_type === 'student').map(x => String(x.record_id)));
 
-    const students = state.students.filter(st => !deletedKeys.has('student:' + String(st.id))).map(st => ({
+    const finalDeletedKeys = new Set(mergedDeleted.map(x => x.record_type + ':' + String(x.record_id)));
+    const deletedStudentIds = new Set(mergedDeleted.filter(x => x.record_type === 'student').map(x => String(x.record_id)));
+
+    const students = state.students.filter(st => !finalDeletedKeys.has('student:' + String(st.id))).map(st => ({
       owner_id: user.id, id: String(st.id), name: st.name || '', phone: st.phone || '',
       student_phone: st.studentPhone || '', guardian_name: st.guardianName || '',
       grade: st.grade || '', type: st.type || 'Yüz Yüze', fee: Number(st.fee) || 0,
       schedules: Array.isArray(st.schedules) ? st.schedules : []
     }));
     const lessons = state.lessons.filter(ls =>
-      !deletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.studentId))
+      !finalDeletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.studentId))
     ).map(ls => ({
       owner_id: user.id, id: String(ls.id), student_id: String(ls.studentId), date: ls.date,
       time: ls.time, duration: Number(ls.duration) || 1,
@@ -1162,18 +1237,17 @@ async function syncLocalToCloud() {
       const { error } = await supabaseClient.from('lessons').upsert(lessons, { onConflict: 'owner_id,id' });
       if (error) throw error;
     }
-    // Bu cihazda daha önce silinmiş olan kayıtları da ekrandan çıkar.
-    state.students = state.students.filter(st => !deletedKeys.has('student:' + String(st.id)));
-    state.lessons = state.lessons.filter(ls => !deletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.studentId)));
+
+    state.students = state.students.filter(st => !finalDeletedKeys.has('student:' + String(st.id)));
+    state.lessons = state.lessons.filter(ls => !finalDeletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.studentId)));
     saveState(); refreshAll();
-    say(`Eşitleme tamamlandı: ${students.length} öğrenci, ${lessons.length} ders. Silme işaretleri de eşitlendi.`);
-    alert('Bulut eşitlemesi tamamlandı. Silinen öğrenci ve dersler diğer cihazlarda geri gelmeyecek.');
+    say(`Eşitleme tamamlandı: ${students.length} öğrenci, ${lessons.length} ders. Eski bulut kayıtları da silinmiş olarak işaretlendi.`);
+    alert(`Bulut eşitlemesi tamamlandı. ${students.length} öğrenci ve ${lessons.length} ders korundu. Bilgisayarda bulunmayan eski bulut kayıtları diğer cihazlarda gizlenecek.`);
   } catch (err) {
     say('Hata: ' + (err.message || 'Bilinmeyen hata'));
     alert('Bulut eşitlenemedi: ' + (err.message || 'Bilinmeyen hata'));
   }
 }
-
 async function syncCloudToLocal() {
   const status = document.getElementById('cloudSyncStatus');
   const say = (m) => { if (status) status.textContent = m; };
@@ -1204,7 +1278,7 @@ async function syncCloudToLocal() {
       schedules: Array.isArray(st.schedules) ? st.schedules : []
     }));
 
-    const lessons = (lessonRes.data || []).filter(ls => !deletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.student_id))).map(ls => ({
+    const downloadedLessons = (lessonRes.data || []).filter(ls => !deletedKeys.has('lesson:' + String(ls.id)) && !deletedStudentIds.has(String(ls.student_id))).map(ls => ({
       id: String(ls.id),
       studentId: String(ls.student_id),
       date: ls.date,
@@ -1213,12 +1287,25 @@ async function syncCloudToLocal() {
       status: ['planned','unpaid','paid'].includes(ls.status) ? ls.status : 'planned',
       note: ls.note || ''
     }));
+    const deduped = deduplicateLessonRecords(downloadedLessons);
+    const lessons = deduped.lessons;
+    if (deduped.removed.length) {
+      deduped.removed.forEach(ls => markRecordDeleted('lesson', ls.id));
+      const tombstoneRows = deduped.removed.map(ls => ({
+        owner_id: user.id,
+        record_type: 'lesson',
+        record_id: String(ls.id),
+        deleted_at: new Date().toISOString()
+      }));
+      const { error: tombstoneError } = await supabaseClient.from('deleted_records').upsert(tombstoneRows, { onConflict: 'owner_id,record_type,record_id' });
+      if (tombstoneError) throw tombstoneError;
+    }
 
     state = { students, lessons };
     saveState();
     refreshAll();
-    say(`İndirme tamamlandı: ${students.length} öğrenci, ${lessons.length} ders.`);
-    alert('Bulut verileri bu cihaza aktarıldı.');
+    say(`İndirme tamamlandı: ${students.length} öğrenci, ${lessons.length} ders. ${deduped.removed.length ? deduped.removed.length + ' tekrar ders ayıklandı.' : ''}`);
+    alert(`Bulut verileri bu cihaza aktarıldı.${deduped.removed.length ? ' ' + deduped.removed.length + ' tekrar ders ayıklandı ve diğer cihazlarda da gizlenmek üzere işaretlendi.' : ''}`);
   } catch (err) {
     say('Hata: ' + (err.message || 'Bilinmeyen hata'));
     alert('Buluttan veri alınamadı: ' + (err.message || 'Bilinmeyen hata'));
@@ -1494,14 +1581,18 @@ function saveStudent() {
 }
 
 function regenerateLessonsForStudent(student) {
-  const oldStatusMap = {};
-  state.lessons.filter(l => l.studentId === student.id).forEach(l => {
-    oldStatusMap[`${l.date}_${l.time}`] = { status: l.status, note: l.note };
-  });
+  const studentId = String(student.id);
+  const oldLessons = state.lessons.filter(l => String(l.studentId) === studentId);
+  const oldDeduped = deduplicateLessonRecords(oldLessons);
+  oldDeduped.removed.forEach(ls => markRecordDeleted('lesson', ls.id));
+  const oldByKey = new Map();
+  oldDeduped.lessons.forEach(l => oldByKey.set(`${l.date}_${l.time}`, l));
 
-  state.lessons = state.lessons.filter(l => l.studentId !== student.id);
+  // Diğer öğrencilerin dersleri korunur; bu öğrencinin dersleri aşağıda aynı kimliklerle yeniden kurulur.
+  state.lessons = state.lessons.filter(l => String(l.studentId) !== studentId);
 
   const dayNameToIndex = { 'Pazar':0, 'Pazartesi':1, 'Salı':2, 'Çarşamba':3, 'Perşembe':4, 'Cuma':5, 'Cumartesi':6 };
+  const generatedKeys = new Set();
 
   (student.schedules || []).forEach(sc => {
     let cur = parseDate(sc.startDate);
@@ -1512,19 +1603,27 @@ function regenerateLessonsForStudent(student) {
       if (cur.getDay() === targetDay) {
         const iso = formatDateISO(cur);
         const key = `${iso}_${sc.time}`;
-        const prev = oldStatusMap[key];
-        state.lessons.push({
-          id: 'ls_' + iso + '_' + sc.time + '_' + Math.random().toString(36).slice(2,6),
-          studentId: student.id,
-          date: iso,
-          time: sc.time,
-          duration: sc.duration,
-          status: prev ? prev.status : 'planned',
-          note: prev ? prev.note : ''
-        });
+        if (!generatedKeys.has(key)) {
+          generatedKeys.add(key);
+          const prev = oldByKey.get(key);
+          state.lessons.push({
+            id: prev ? String(prev.id) : 'ls_' + iso + '_' + sc.time + '_' + Math.random().toString(36).slice(2,6),
+            studentId: student.id,
+            date: iso,
+            time: sc.time,
+            duration: sc.duration,
+            status: prev ? prev.status : 'planned',
+            note: prev ? (prev.note || '') : ''
+          });
+        }
       }
       cur.setDate(cur.getDate() + 1);
     }
+  });
+
+  // Programdan çıkarılan eski dersler bulutta yeniden belirmesin.
+  oldByKey.forEach((oldLesson, key) => {
+    if (!generatedKeys.has(key)) markRecordDeleted('lesson', oldLesson.id);
   });
 }
 
