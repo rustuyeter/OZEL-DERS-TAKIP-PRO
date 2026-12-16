@@ -363,7 +363,7 @@
       </div>
       <button type="button" id="loginSubmitBtn" class="login-btn">Giriş Yap</button>
       <div class="login-error" id="loginError"></div>
-      <button type="button" onclick="openForgotPasswordModal()" style="display:block;margin:12px auto 0;padding:6px 10px;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:13px;font-weight:700;cursor:pointer;">Şifremi Unuttum</button>
+      <button type="button" onclick="resetLocalPassword()" style="display:block;margin:12px auto 0;padding:6px 10px;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:13px;font-weight:700;cursor:pointer;">Şifremi Unuttum / Yeni Şifre Oluştur</button>
       <div class="login-hint" id="loginHint">Bu cihazda kayıtlı yerel şifrenizle giriş yapın.</div>
     </div>
   </div>
@@ -1027,6 +1027,18 @@ async function checkLogin() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = safeGet(PASS_KEY) ? 'Giriş Yap' : 'Şifreyi Kaydet ve Aç'; }
   }
+}
+
+function resetLocalPassword() {
+  const ok = confirm('Bu cihazdaki giriş şifresi sıfırlansın mı? Öğrenci ve ders kayıtlarınız silinmeyecek.');
+  if (!ok) return;
+  try { window.localStorage.removeItem(PASS_KEY); } catch (e) {}
+  try { delete memoryStore[PASS_KEY]; } catch (e) { memoryStore[PASS_KEY] = null; }
+  const input = document.getElementById('loginPasswordInput');
+  if (input) input.value = '';
+  setLoginError('');
+  updateLoginMode();
+  alert('Eski giriş şifresi sıfırlandı. Şimdi yeni şifrenizi yazıp “Şifreyi Kaydet ve Aç” düğmesine basın.');
 }
 
 function openForgotPasswordModal() {
