@@ -294,6 +294,8 @@
     display: none; align-items: flex-end; justify-content: center;
   }
   .modal-backdrop.open { display: flex; }
+  /* Giriş ekranının üzerindeki şifre kurtarma penceresi görünür olsun. */
+  #forgotPasswordModal { z-index: 10001; }
   .modal-sheet {
     width: 100%; max-width: 430px; background: #fff; border-radius: 26px 26px 0 0;
     padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
