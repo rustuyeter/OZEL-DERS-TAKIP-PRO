@@ -1083,12 +1083,11 @@ function logoutApp() {
   updateLoginMode();
 }
 
-// Safari sekmesi arka plana geçtiğinde uygulamayı kilitle.
-// Şifre ve öğrenci/ders kayıtları kalıcı depoda aynen korunur.
-document.addEventListener('visibilitychange', function() {
-  if (document.visibilityState === 'hidden') {
-    logoutApp();
-  }
+// Programdan çıkılırken/sekme kapatılırken oturumu kilitle.
+// Sekme veya uygulama arka plana alındığında (visibilitychange) kilitleme yapılmaz.
+// Böylece başka sekmeye geçip geri dönüldüğünde yeniden şifre istenmez.
+window.addEventListener('pagehide', function() {
+  logoutApp();
 });
 async function changePassword() {
   const val = document.getElementById('newPasswordInput').value.trim();
