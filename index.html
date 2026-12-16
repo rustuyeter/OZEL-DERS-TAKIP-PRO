@@ -1082,6 +1082,14 @@ function logoutApp() {
   if (screenEl) { screenEl.classList.remove('hidden-login'); screenEl.style.display = 'flex'; }
   updateLoginMode();
 }
+
+// Safari sekmesi arka plana geçtiğinde uygulamayı kilitle.
+// Şifre ve öğrenci/ders kayıtları kalıcı depoda aynen korunur.
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden') {
+    logoutApp();
+  }
+});
 async function changePassword() {
   const val = document.getElementById('newPasswordInput').value.trim();
   if (val.length < 6) return alert('Şifre en az 6 karakter olmalıdır.');
