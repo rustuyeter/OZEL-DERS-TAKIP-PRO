@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ozel-ders-takip-pro-offline-v1';
+const CACHE_NAME = 'ozel-ders-takip-pro-offline-v2';
 const APP_FILES = [
   './',
   './index.html',
