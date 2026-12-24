@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Özel Ders Takip Pro">
 <title>Özel Ders Takip Pro</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<meta name="theme-color" content="#4f46e5">
 <style>
   :root {
     --primary: #4f46e5;
@@ -297,8 +298,6 @@
     display: none; align-items: flex-end; justify-content: center;
   }
   .modal-backdrop.open { display: flex; }
-  /* Giriş ekranının üzerindeki şifre kurtarma penceresi görünür olsun. */
-  #forgotPasswordModal { z-index: 10001; }
   .modal-sheet {
     width: 100%; max-width: 430px; background: #fff; border-radius: 26px 26px 0 0;
     padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
@@ -359,15 +358,14 @@
     <div class="login-logo">🎓</div>
     <h1 class="login-title">Özel Ders Takip Pro</h1>
     <div class="login-card" id="loginForm">
-      <h3 id="loginHeading">Şifrenizle Giriş Yapın</h3>
+      <h3 id="loginHeading">Uygulama Şifresi</h3>
       <div style="text-align:left;margin-bottom:14px;">
-        <label id="loginPasswordLabel" style="display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#fff;">ŞİFRE</label>
-        <input type="password" id="loginPasswordInput" autocomplete="current-password" placeholder="Giriş şifreniz" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;">
+        <label style="display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#fff;">ŞİFRE</label>
+        <input type="password" id="loginPasswordInput" autocomplete="current-password" placeholder="En az 8 karakter" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;">
       </div>
       <button type="button" id="loginSubmitBtn" class="login-btn">Giriş Yap</button>
       <div class="login-error" id="loginError"></div>
-      <button type="button" onclick="resetLocalPassword()" style="display:block;margin:12px auto 0;padding:6px 10px;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:13px;font-weight:700;cursor:pointer;">Şifremi Unuttum / Yeni Şifre Oluştur</button>
-      <div class="login-hint" id="loginHint">Bu cihazda kayıtlı yerel şifrenizle giriş yapın.</div>
+      <div class="login-hint" id="loginHint">Bu cihazda ilk kullanım için bir uygulama şifresi oluşturun. Şifrenizi unutursanız uygulamaya erişim için yedeğinizi saklayın.</div>
     </div>
   </div>
 </div>
@@ -409,12 +407,12 @@
         <div class="stat-bar" style="background:#ef4444;"></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label" id="statPotentialCurrentLabel">Aralık Aylık Potansiyel Kazanç</div>
+        <div class="stat-label" id="statPotentialCurrentLabel">Aralık Ayı Potansiyel Kazanç</div>
         <div class="stat-val" style="color:#2563eb;" id="statPotentialCurrent">₺0</div>
         <div class="stat-bar" style="background:#2563eb;"></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label" id="statPotentialNextLabel">Ocak Aylık Potansiyel Kazanç</div>
+        <div class="stat-label" id="statPotentialNextLabel">Ocak Ayı Potansiyel Kazanç</div>
         <div class="stat-val" style="color:#7c3aed;" id="statPotentialNext">₺0</div>
         <div class="stat-bar" style="background:#7c3aed;"></div>
       </div>
@@ -749,30 +747,13 @@
     <div class="form-group" style="margin-top:18px;">
       <label class="form-label">PROGRAM SAHİBİ E-POSTA</label>
       <input type="email" class="form-control" id="ownerEmailInput" placeholder="ornek@eposta.com" autocomplete="email">
-      <div style="font-size:11px;color:var(--muted);margin-top:5px;">Şifre kurtarma işlemi için kullanılacak e-posta adresi.</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;">İsteğe bağlı iletişim e-posta adresi; bu cihazda saklanır.</div>
     </div>
     <button type="button" class="btn-primary" onclick="saveOwnerEmail()">E-posta Adresini Kaydet</button>
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f9fafb;font-weight:700;cursor:pointer;margin-bottom:8px;" onclick="exportBackup()">💾 Verileri Yedekle (JSON İndir)</button>
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:800;cursor:pointer;margin-bottom:8px;" onclick="triggerRestoreBackup()">📂 Yedeği Geri Al (JSON Seç)</button>
     <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)">
     <button type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="logoutApp()">🔒 Oturumu Kilitle</button>
-  </div>
-</div>
-
-<!-- MODAL: ŞİFRE KURTARMA -->
-<div class="modal-backdrop" id="forgotPasswordModal">
-  <div class="modal-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3 style="margin:0;font-size:20px;font-weight:800;">Şifre Kurtarma</h3>
-      <button type="button" class="icon-btn" onclick="closeModal('forgotPasswordModal')">✕</button>
-    </div>
-    <p style="font-size:13px;color:var(--muted);line-height:1.5;">Ayarlarda kayıtlı program sahibi e-posta adresinizi girin.</p>
-    <div class="form-group">
-      <label class="form-label">E-POSTA ADRESİ</label>
-      <input type="email" class="form-control" id="recoveryEmailInput" placeholder="E-posta adresiniz" autocomplete="email">
-    </div>
-    <button type="button" class="btn-primary" onclick="requestPasswordRecovery()">Devam Et</button>
-    <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0;">Bu sürümde şifre bu cihazda değiştirilir; e-posta gönderilmez. E-posta adresiniz yalnızca şifre sıfırlama için kontrol edilir.</p>
   </div>
 </div>
 
@@ -840,60 +821,9 @@ let dpTargetInput = null;
 let dpViewDate = new Date();
 let dpSelectedStr = '';
 
-async function init() {
-  try {
-    const saved = safeGet(STORAGE_KEY);
-    if (saved) state = JSON.parse(saved);
-    else seedDemoData();
-  } catch (e) {
-    state = { students: [], lessons: [] };
-    saveState();
-  }
-  if (!state || !Array.isArray(state.students) || !Array.isArray(state.lessons)) {
-    state = { students: Array.isArray(state?.students) ? state.students : [], lessons: Array.isArray(state?.lessons) ? state.lessons : [] };
-  }
-  const now = new Date();
-  document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
-  document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  bindLoginEvents();
-  updateLoginMode();
-  const ownerEmailField = document.getElementById('ownerEmailInput');
-  if (ownerEmailField) ownerEmailField.value = safeGet(OWNER_EMAIL_KEY) || '';
-  refreshAll();
-}
 
-function updateLoginMode() {
-  const hasPassword = !!safeGet(PASS_KEY);
-  const heading = document.getElementById('loginHeading');
-  const label = document.getElementById('loginPasswordLabel');
-  const input = document.getElementById('loginPasswordInput');
-  const button = document.getElementById('loginSubmitBtn');
-  const hint = document.getElementById('loginHint');
-  if (heading) heading.textContent = hasPassword ? 'Şifrenizle Giriş Yapın' : 'İlk Kullanım: Şifrenizi Belirleyin';
-  if (label) label.textContent = hasPassword ? 'ŞİFRE' : 'YENİ ŞİFRE BELİRLEYİN';
-  if (input) {
-    input.placeholder = hasPassword ? 'Giriş şifreniz' : 'En az 6 karakterli bir şifre belirleyin';
-    input.autocomplete = hasPassword ? 'current-password' : 'new-password';
-  }
-  if (button) button.textContent = hasPassword ? 'Giriş Yap' : 'Şifreyi Kaydet ve Aç';
-  if (hint) hint.textContent = hasPassword
-    ? 'Bu cihazda kayıtlı yerel şifrenizle giriş yapın.'
-    : 'İlk açılışta kendinize ait bir şifre belirleyin.';
-}
 
-function bindLoginEvents() {
-  const btn = document.getElementById('loginSubmitBtn');
-  const inp = document.getElementById('loginPasswordInput');
-  if (btn) btn.addEventListener('click', function(e) { e.preventDefault(); checkLogin(); });
-  if (inp) inp.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') { e.preventDefault(); checkLogin(); }
-  });
-}
 
-async function hashLocalPassword(password) {
-  const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function setLoginError(message) {
   const el = document.getElementById('loginError');
@@ -903,6 +833,99 @@ function hideLoginScreen() {
   const screenEl = document.getElementById('loginScreen');
   if (screenEl) { screenEl.classList.add('hidden-login'); screenEl.style.display = 'none'; }
   refreshAll();
+}
+
+async function init() {
+  try {
+    const saved = safeGet(STORAGE_KEY);
+    if (saved) state = JSON.parse(saved); else seedDemoData();
+  } catch (e) { state = { students: [], lessons: [] }; saveState(); }
+  if (!state || !Array.isArray(state.students) || !Array.isArray(state.lessons)) {
+    state = { students: Array.isArray(state?.students) ? state.students : [], lessons: Array.isArray(state?.lessons) ? state.lessons : [] };
+  }
+  const now = new Date();
+  document.getElementById('todayLabel').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()].toUpperCase()} ${now.getFullYear()} ${DAYS_TR[now.getDay()].toUpperCase()}`;
+  document.getElementById('pdfMonthSelect').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const btn = document.getElementById('loginSubmitBtn');
+  const inp = document.getElementById('loginPasswordInput');
+  if (safeGet(PASS_KEY)) {
+    document.getElementById('loginHeading').textContent = 'Uygulama Şifresi';
+    btn.textContent = 'Giriş Yap';
+    document.getElementById('loginHint').textContent = 'Uygulamaya erişmek için belirlediğiniz şifreyi girin.';
+  } else {
+    document.getElementById('loginHeading').textContent = 'İlk Kullanım – Şifre Oluştur';
+    btn.textContent = 'Şifre Oluştur';
+    inp.autocomplete = 'new-password';
+    document.getElementById('loginHint').textContent = 'Bu cihazda ilk kullanım için en az 8 karakterli bir şifre oluşturun. Şifrenizi unutursanız uygulamaya yeniden erişmek için verilerinizi yedekten geri yüklemeniz gerekebilir.';
+  }
+  btn.addEventListener('click', checkLogin);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkLogin(); });
+  refreshAll();
+}
+
+function setLoginError(message) {
+  const el = document.getElementById('loginError');
+  if (el) el.textContent = message || '';
+}
+function hideLoginScreen() {
+  const el = document.getElementById('loginScreen');
+  if (el) { el.classList.add('hidden-login'); el.style.display = 'none'; }
+  refreshAll();
+}
+async function hashLocalPassword(value) {
+  const bytes = new TextEncoder().encode(value);
+  if (window.crypto && crypto.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  // HTTPS PWA'da Web Crypto kullanılmalıdır; güvensiz ortamda parola saklamayı reddet.
+  throw new Error('Şifre işlemi için güvenli HTTPS bağlantısı gereklidir.');
+}
+async function checkLogin() {
+  const input = document.getElementById('loginPasswordInput');
+  const password = input ? input.value : '';
+  setLoginError('');
+  if (!safeGet(PASS_KEY)) {
+    if (password.length < 8) { setLoginError('Şifre en az 8 karakter olmalıdır.'); return; }
+    try {
+      safeSet(PASS_KEY, await hashLocalPassword(password));
+      input.value = '';
+      hideLoginScreen();
+    } catch (e) { setLoginError(e.message || 'Şifre oluşturulamadı.'); }
+    return;
+  }
+  try {
+    const hashed = await hashLocalPassword(password);
+    if (hashed !== safeGet(PASS_KEY)) { setLoginError('Şifre hatalı. Tekrar deneyin.'); return; }
+    input.value = '';
+    hideLoginScreen();
+  } catch (e) { setLoginError(e.message || 'Giriş yapılamadı.'); }
+}
+function getSavedOwnerEmail() { return (safeGet(OWNER_EMAIL_KEY) || '').trim(); }
+function saveOwnerEmail() {
+  const field = document.getElementById('ownerEmailInput');
+  const email = (field ? field.value : '').trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Lütfen geçerli bir e-posta adresi girin.');
+  safeSet(OWNER_EMAIL_KEY, email);
+  alert('E-posta adresi bu cihazda kaydedildi.');
+}
+function logoutApp() {
+  closeModal('settingsModal');
+  const input = document.getElementById('loginPasswordInput');
+  const screen = document.getElementById('loginScreen');
+  if (input) input.value = '';
+  if (screen) { screen.classList.remove('hidden-login'); screen.style.display = 'flex'; }
+}
+async function changePassword() {
+  const field = document.getElementById('newPasswordInput');
+  const value = field.value.trim();
+  if (value.length < 8) return alert('Şifre en az 8 karakter olmalıdır.');
+  try {
+    safeSet(PASS_KEY, await hashLocalPassword(value));
+    field.value = '';
+    closeModal('settingsModal');
+    alert('Uygulama şifresi bu cihazda güncellendi.');
+  } catch (e) { alert(e.message || 'Şifre güncellenemedi.'); }
 }
 
 function seedDemoData() {
@@ -997,113 +1020,6 @@ function cleanupLocalDuplicateLessons() {
   }
   return result.removed.length;
 }
-/* 1. YEREL ŞİFRE KONTROLÜ */
-async function checkLogin() {
-  setLoginError('');
-  const input = document.getElementById('loginPasswordInput');
-  const password = input ? input.value : '';
-  if (!password) { setLoginError('Lütfen şifrenizi girin.'); return; }
-  if (!window.crypto || !window.crypto.subtle) {
-    setLoginError('Güvenli şifre kontrolü bu tarayıcıda kullanılamıyor. Lütfen Safari veya güncel Chrome kullanın.');
-    return;
-  }
-  const savedHash = safeGet(PASS_KEY);
-  const btn = document.getElementById('loginSubmitBtn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Kontrol ediliyor...'; }
-  try {
-    const enteredHash = await hashLocalPassword(password);
-    if (!savedHash) {
-      if (password.length < 6) { setLoginError('Şifreniz en az 6 karakter olmalıdır.'); return; }
-      safeSet(PASS_KEY, enteredHash);
-      setLoginError('');
-      if (input) input.value = '';
-      hideLoginScreen();
-      alert('Yerel giriş şifreniz oluşturuldu. Bu şifre yalnızca bu cihaz ve tarayıcıda geçerlidir.');
-      return;
-    }
-    if (enteredHash !== savedHash) { setLoginError('Şifre hatalı. Lütfen tekrar deneyin.'); return; }
-    setLoginError('');
-    if (input) input.value = '';
-    hideLoginScreen();
-  } catch (err) {
-    setLoginError('Şifre kontrol edilemedi. Lütfen tekrar deneyin.');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = safeGet(PASS_KEY) ? 'Giriş Yap' : 'Şifreyi Kaydet ve Aç'; }
-  }
-}
-
-function resetLocalPassword() {
-  const ok = confirm('Bu cihazdaki giriş şifresi sıfırlansın mı? Öğrenci ve ders kayıtlarınız silinmeyecek.');
-  if (!ok) return;
-  try { window.localStorage.removeItem(PASS_KEY); } catch (e) {}
-  try { delete memoryStore[PASS_KEY]; } catch (e) { memoryStore[PASS_KEY] = null; }
-  const input = document.getElementById('loginPasswordInput');
-  if (input) input.value = '';
-  setLoginError('');
-  updateLoginMode();
-  alert('Eski giriş şifresi sıfırlandı. Şimdi yeni şifrenizi yazıp “Şifreyi Kaydet ve Aç” düğmesine basın.');
-}
-
-function openForgotPasswordModal() {
-  const field = document.getElementById('recoveryEmailInput');
-  if (field) field.value = '';
-  document.getElementById('forgotPasswordModal').classList.add('open');
-}
-function getSavedOwnerEmail() {
-  return (safeGet(OWNER_EMAIL_KEY) || '').trim();
-}
-function saveOwnerEmail() {
-  const field = document.getElementById('ownerEmailInput');
-  const email = (field ? field.value : '').trim();
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    alert('Lütfen geçerli bir e-posta adresi girin.');
-    return;
-  }
-  safeSet(OWNER_EMAIL_KEY, email);
-  alert('Program sahibi e-posta adresi bu cihazda kaydedildi.');
-}
-async function requestPasswordRecovery() {
-  const entered = (document.getElementById('recoveryEmailInput')?.value || '').trim().toLowerCase();
-  const saved = getSavedOwnerEmail().toLowerCase();
-  if (!saved) { alert('Önce program sahibi e-posta adresini Ayarlar bölümüne kaydedin.'); return; }
-  if (!entered || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entered)) { alert('Geçerli bir e-posta adresi girin.'); return; }
-  if (entered !== saved) { alert('Girilen e-posta, kayıtlı program sahibi e-posta adresiyle eşleşmiyor.'); return; }
-  const next = prompt('E-posta eşleşti. Bu cihaz için yeni bir şifre belirleyin (en az 6 karakter):');
-  if (next === null) return;
-  if (next.length < 6) { alert('Yeni şifre en az 6 karakter olmalıdır.'); return; }
-  if (!window.crypto || !window.crypto.subtle) { alert('Güvenli şifre işlemi bu tarayıcıda kullanılamıyor.'); return; }
-  safeSet(PASS_KEY, await hashLocalPassword(next));
-  closeModal('forgotPasswordModal');
-  updateLoginMode();
-  alert('Bu cihazın giriş şifresi yenilendi.');
-}
-function logoutApp() {
-  closeModal('settingsModal');
-  const inputEl = document.getElementById('loginPasswordInput');
-  const screenEl = document.getElementById('loginScreen');
-  if (inputEl) inputEl.value = '';
-  if (screenEl) { screenEl.classList.remove('hidden-login'); screenEl.style.display = 'flex'; }
-  updateLoginMode();
-}
-
-// Programdan çıkılırken/sekme kapatılırken oturumu kilitle.
-// Sekme veya uygulama arka plana alındığında (visibilitychange) kilitleme yapılmaz.
-// Böylece başka sekmeye geçip geri dönüldüğünde yeniden şifre istenmez.
-window.addEventListener('pagehide', function() {
-  logoutApp();
-});
-async function changePassword() {
-  const val = document.getElementById('newPasswordInput').value.trim();
-  if (val.length < 6) return alert('Şifre en az 6 karakter olmalıdır.');
-  if (!window.crypto || !window.crypto.subtle) return alert('Güvenli şifre işlemi bu tarayıcıda kullanılamıyor.');
-  try {
-    safeSet(PASS_KEY, await hashLocalPassword(val));
-    document.getElementById('newPasswordInput').value = '';
-    closeModal('settingsModal');
-    updateLoginMode();
-    alert('Bu cihazın giriş şifresi güncellendi.');
-  } catch (err) { alert('Şifre güncellenemedi. Lütfen tekrar deneyin.'); }
-}
 
 function switchTab(tab, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1163,8 +1079,8 @@ function renderHome() {
       return sum + (student ? Number(student.fee || 0) * Number(lesson.duration || 0) : 0);
     }, 0);
     document.getElementById(item.labelId).textContent = item.labelId === 'statPotentialCurrentLabel'
-      ? `${MONTHS_TR[item.month]} Aylık Potansiyel Kazanç`
-      : `${MONTHS_TR[item.month]} Aylık Potansiyel Kazanç`;
+      ? `${MONTHS_TR[item.month]} Ayı Potansiyel Kazanç`
+      : `${MONTHS_TR[item.month]} Ayı Potansiyel Kazanç`;
     document.getElementById(item.valueId).textContent = '₺' + total.toLocaleString('tr-TR');
   });
 
@@ -1443,6 +1359,7 @@ function deleteCurrentStudent() {
   saveState();
   closeModal('studentModal');
   refreshAll();
+  pushDeletionTombstones();
 }
 
 /* ÖZEL TAKVİM TARİH SEÇİCİ */
@@ -1667,6 +1584,7 @@ function deleteSingleLesson() {
   saveState();
   closeModal('lessonModal');
   refreshAll();
+  pushDeletionTombstones();
 }
 
 /* 7. FİNANS SEKMESİ */
@@ -2091,17 +2009,10 @@ function formatDateShort(iso) {
   return `${d.getDate()} ${MONTHS_TR[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
 }
 
-init();
-</script>
-<script>
-// Ana ekrana eklenen uygulamanın çevrimdışı açılabilmesi için önbellek kaydı.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function (err) {
-      console.warn('Çevrimdışı uygulama kaydı yapılamadı:', err);
-    });
-  });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => console.warn('Çevrimdışı önbellek kaydı yapılamadı:', err)));
 }
+init();
 </script>
 </body>
 </html>
