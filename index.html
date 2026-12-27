@@ -920,7 +920,7 @@ function logoutApp() {
 async function changePassword() {
   const field = document.getElementById('newPasswordInput');
   const value = field.value.trim();
-  if (value.length < 8) return alert('Şifre en az 8 karakter olmalıdır.');
+  if (value.length < 4) return alert('Şifre en az 4 karakter olmalıdır.');
   try {
     safeSet(PASS_KEY, await hashLocalPassword(value));
     field.value = '';
