@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ozel-ders-takip-v5';
+const CACHE_NAME = 'ozel-ders-takip-v7';
 const APP_SHELL = [
   './',
   './index.html',
