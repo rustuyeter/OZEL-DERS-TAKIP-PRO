@@ -887,7 +887,7 @@ async function checkLogin() {
   const password = input ? input.value : '';
   setLoginError('');
   if (!safeGet(PASS_KEY)) {
-    if (password.length < 8) { setLoginError('Şifre en az 8 karakter olmalıdır.'); return; }
+    if (password.length < 4) { setLoginError('Şifre en az 4 karakter olmalıdır.'); return; }
     try {
       safeSet(PASS_KEY, await hashLocalPassword(password));
       input.value = '';
